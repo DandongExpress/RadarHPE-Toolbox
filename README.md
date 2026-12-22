@@ -6,6 +6,8 @@
 
 RadarHPE-Toolbox is a unified, physics-guided library for **millimetre-wave (mmWave) radar Human Pose Estimation (HPE)** — built so that newcomers can start in an afternoon, and so that the community can stop re-implementing data loaders and metrics for every new paper.
 
+Developed by [Shuntian Zheng](https://zhengshuntian.github.io/), University of Warwick.
+
 <p align="center">
   <img src="docs/assets/teaser.png" alt="mmWave radar enables privacy-preserving, through-obstacle, low-cost human sensing" width="92%"/>
   <br/>
