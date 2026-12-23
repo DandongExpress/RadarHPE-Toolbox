@@ -4,7 +4,7 @@
 
 **Learn the signal. Train the model. Benchmark fairly. Contribute your method.**
 
-RadarHPE-Toolbox takes you from the raw signal of a **millimetre-wave (mmWave) radar** to a **3D human pose**. Newcomers follow a [step-by-step tutorial](https://dandongexpress.github.io/RadarHPE-Toolbox/) with real data. Researchers get data preparation, a fair split, metrics and released models such as [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) (ICML 2026) behind one interface.
+RadarHPE-Toolbox takes you from the raw signal of a **millimetre-wave (mmWave) radar** to a **3D human pose**. Newcomers follow a [step-by-step tutorial](https://dandongexpress.github.io/RadarHPE-Toolbox/) with real data. Researchers get data preparation, a fair split, metrics and released models such as [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) (ICML 2026) and [Agile](https://github.com/DandongExpress/Agile-MmWave-Hpe) (ICME 2026) behind one interface.
 
 <p align="center">
   <img src="docs/assets/step3_pose.gif" alt="Radar signal, point cloud, and the pose predicted by PULSE next to motion capture" width="92%"/>
@@ -17,6 +17,7 @@ Developed by [Shuntian Zheng](https://zhengshuntian.github.io/), University of W
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DandongExpress/RadarHPE-Toolbox/blob/main/notebooks/radar_to_pose.ipynb)
 [![Tutorial](https://img.shields.io/badge/website-Tutorial-0A66C2)](https://dandongexpress.github.io/RadarHPE-Toolbox/)
 [![Paper](https://img.shields.io/badge/PULSE-arXiv%3A2605.13233-b31b1b)](https://arxiv.org/abs/2605.13233)
+[![Paper](https://img.shields.io/badge/Agile-arXiv%3A2603.08236-b31b1b)](https://arxiv.org/abs/2603.08236)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue)](pyproject.toml)
 [![CI](https://github.com/DandongExpress/RadarHPE-Toolbox/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
@@ -55,7 +56,7 @@ The first shows how a raw radar signal becomes a map of distance and velocity, t
 | 2 | [Tutorial, steps 3 and 4](docs/Tutorials.md#step-3-predict-a-pose-with-pulse) | how a network predicts a pose, and how to measure its quality |
 | 3 | [Fundamentals](docs/MmWave_Fundamentals.md) | the formulas behind it |
 | 4 | [Tutorial, steps 5 and 6](docs/Tutorials.md#step-5-get-the-full-dataset) | how to get the full dataset and train a first network |
-| 5 | [Tutorial, steps 7 and 8](docs/Tutorials.md#step-7-write-your-own-model) | how to write your own model, compare it with PULSE, and improve it |
+| 5 | [Tutorial, steps 7 and 8](docs/Tutorials.md#step-7-write-your-own-model) | how to write your own model, compare it with PULSE and Agile, and improve it |
 
 ---
 
@@ -73,7 +74,7 @@ print(radarhpe.evaluate(model, sample))                     # MPJPE, PA-MPJPE, M
 Compare models on the full test set ([preparation](docs/Dataset_Preparation.md#mmradpose)):
 
 ```bash
-python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf
+python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf agile_hpe
 ```
 
 ---
@@ -84,9 +85,10 @@ python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf
 |---|---|---|
 | `pulse_1f` | [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation), single frame ([ICML 2026](https://arxiv.org/abs/2605.13233)) | released |
 | `pulse_kf` | PULSE, window of 9 frames | released |
+| `agile_hpe` | [Agile mmWave HPE](https://github.com/DandongExpress/Agile-MmWave-Hpe), fixed physics-guided front end and a small regressor ([ICME 2026](https://arxiv.org/abs/2603.08236)) | released |
 | `simple_cnn` | a small network to start from | train it in a few minutes |
 
-Details: [docs/ModelCard.md](docs/ModelCard.md). Not in the toolbox yet: [Agile-MmWave-Hpe](https://github.com/DandongExpress/Agile-MmWave-Hpe) ([ICME 2026](https://arxiv.org/abs/2603.08236)) and [PPPR](https://github.com/DandongExpress/PPPR) ([IMWUT / UbiComp 2026](https://arxiv.org/abs/2512.23054)).
+Details: [docs/ModelCard.md](docs/ModelCard.md). Not in the toolbox yet: [PPPR](https://github.com/DandongExpress/PPPR) ([IMWUT / UbiComp 2026](https://arxiv.org/abs/2512.23054)).
 
 ## Datasets
 
@@ -173,7 +175,7 @@ If the tutorial, the toolbox or PULSE helped your work, please cite:
 }
 ```
 
-If you use Agile-MmWave-Hpe or PPPR:
+If you use Agile (`agile_hpe`):
 
 ```bibtex
 @article{zheng2026learn,
@@ -182,7 +184,11 @@ If you use Agile-MmWave-Hpe or PPPR:
   journal={arXiv preprint arXiv:2603.08236},
   year={2026}
 }
+```
 
+If you use PPPR:
+
+```bibtex
 @article{zheng2025person,
   title={Person Parametric Physics-informed Representation for mmWave-based Human Pose Estimation},
   author={Zheng, Shuntian and Li, Jiaqi and Wang, Guangming and Ni, Minzhe and Palit, Arnad and Montana, Giovanni and Guan, Yu},

@@ -6,9 +6,10 @@
 |---|---|---|---|
 | [`pulse_1f`](#pulse) | current frame | 12.4 M | released, 3 seeds |
 | [`pulse_kf`](#pulse) | last 9 frames | 12.4 M | released, 3 seeds |
+| [`agile_hpe`](#agile) | current frame | 5.1 M | released, 3 seeds |
 | [`simple_cnn`](#simple_cnn) | current frame | 2.2 M | train it yourself in a few minutes |
 
-All models take `[batch, 64 range, 64 angle, 16 Doppler]` (with a window axis after `batch` if they use several frames) and return `[batch, 26, 3]`, joints in mm relative to the hips.
+All models take `[batch, 64 range, 64 angle, 16 Doppler]` (with a window axis after `batch` if they use several frames) and return `[batch, 26, 3]`, joints in mm relative to the hips. `agile_hpe` uses the same axes, but its own radar processing, see [below](#agile). `radarhpe.predict` and `radarhpe.evaluate` choose the right one.
 
 ---
 
@@ -54,6 +55,38 @@ with torch.no_grad():
 
 ---
 
+## Agile
+
+*Why Learn What Physics Already Knows? Realizing Agile mmWave-based Human Pose Estimation via Physics-Guided Preprocessing*, ICME 2026 · [Paper](https://arxiv.org/abs/2603.08236) · [Code](https://github.com/DandongExpress/Agile-MmWave-Hpe)
+
+Many networks spend most of their parameters on reading the radar signal. Agile does this with fixed operations from radar physics and human kinematics: it keeps the region where a person can be and the velocities a body can have, and pools the result at three scales (torso, limbs, joints). Only a small regressor with two hidden layers is learned.
+
+```python
+import radarhpe
+
+model = radarhpe.create_model('agile_hpe', pretrained=True)                       # one frame at a time, as in the paper
+model = radarhpe.create_model('agile_hpe', pretrained=True, motion_filter=True)   # smooth movement
+```
+
+`motion_filter=True` applies the causal filter of the Agile repository to the poses of a recording. It has no learned parameters, is not part of the paper, and uses the previous output, so its results are not single-frame results.
+
+`pretrained=` accepts `True`, `'mmradpose_seed0'`, `'mmradpose_seed1'` and `'mmradpose_seed2'`, as for PULSE. The files (10 MB each) come from the Agile repository. Participants 1, 2, 3 and 12 were not used for training.
+
+**Your own loop:** the input comes from `model.to_rad`, not from the `rad` entry of the dataset:
+
+```python
+import radarhpe
+
+sample = radarhpe.load_sample()
+model = radarhpe.create_model('agile_hpe', pretrained=True)
+radar, true = sample.load(range(60, 120))        # the second recording
+poses = model.predict(model.to_rad(radar))       # [60, 26, 3]
+```
+
+**Training:** use the [Agile repository](https://github.com/DandongExpress/Agile-MmWave-Hpe). Its checkpoints can be loaded here with `pretrained='path/to/file.pt'`, and it reads the same prepared data.
+
+---
+
 ## simple_cnn
 
 Three convolutions and two linear layers, as a start for your own work. It has no paper. Training: [step 6 of the tutorial](Tutorials.md#step-6-train-your-first-network).
@@ -62,11 +95,10 @@ Three convolutions and two linear layers, as a start for your own work. It has n
 
 ## Related work by the same authors
 
-These models are not in the toolbox yet. `create_model` tells you where to find them.
+This model is not in the toolbox yet. `create_model` tells you where to find it.
 
 | Name | Paper | Code |
 |---|---|---|
-| `agile_hpe` | *Why Learn What Physics Already Knows? Realizing Agile mmWave-based Human Pose Estimation via Physics-Guided Preprocessing*, ICME 2026 ([arXiv](https://arxiv.org/abs/2603.08236)) | [Agile-MmWave-Hpe](https://github.com/DandongExpress/Agile-MmWave-Hpe) |
 | `pppr` | *Person Parametric Physics-informed Representation for mmWave-based Human Pose Estimation*, ACM IMWUT / UbiComp 2026 ([arXiv](https://arxiv.org/abs/2512.23054)) | [PPPR](https://github.com/DandongExpress/PPPR) |
 
 ---

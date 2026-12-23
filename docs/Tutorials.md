@@ -1,6 +1,6 @@
 # From radar signal to human pose, step by step
 
-This tutorial starts with the raw signal of a real radar and ends with your own model, compared with PULSE (ICML 2026). You do not need to know anything about radar. Basic Python is enough for steps 1 to 5; steps 6 to 8 also use PyTorch.
+This tutorial starts with the raw signal of a real radar and ends with your own model, compared with PULSE (ICML 2026) and Agile (ICME 2026). You do not need to know anything about radar. Basic Python is enough for steps 1 to 5; steps 6 to 8 also use PyTorch.
 
 | Step | What you do | You need |
 |---|---|---|
@@ -9,10 +9,10 @@ This tutorial starts with the raw signal of a real radar and ends with your own 
 | [2](#step-2-make-a-point-cloud) | Find the person and draw a point cloud | any computer |
 | [3](#step-3-predict-a-pose-with-pulse) | Predict the 3D pose with released weights | any computer |
 | [4](#step-4-measure-how-good-a-pose-is) | Understand and compute the metrics | any computer |
-| [5](#step-5-get-the-full-dataset) | Get the full dataset and test PULSE on it | 170 GB of disk space while preparing, a GPU is useful |
+| [5](#step-5-get-the-full-dataset) | Get the full dataset and test the released models on it | 170 GB of disk space while preparing, a GPU is useful |
 | [6](#step-6-train-your-first-network) | Train a small network | a GPU is useful |
 | [7](#step-7-write-your-own-model) | Write your own model | |
-| [8](#step-8-compare-and-improve) | Compare it with PULSE and improve it | |
+| [8](#step-8-compare-and-improve) | Compare it with PULSE and Agile, and improve it | |
 
 Steps 1 to 4 use a small sample of real recordings that comes with the toolbox. The same four steps are also in a [notebook](../notebooks/radar_to_pose.ipynb) that runs in the browser, without any installation: [open it in Colab](https://colab.research.google.com/github/DandongExpress/RadarHPE-Toolbox/blob/main/notebooks/radar_to_pose.ipynb).
 
@@ -36,7 +36,7 @@ Check that it works:
 python -m radarhpe.inference --list
 ```
 
-It prints the names of the models: `pulse_1f`, `pulse_kf` and `simple_cnn`.
+It prints the names of the models: `agile_hpe`, `pulse_1f`, `pulse_kf` and `simple_cnn`.
 
 All commands below are run in the folder `RadarHPE-Toolbox`. If you open a new terminal later, go to this folder and run the `activate` line again.
 
@@ -132,12 +132,33 @@ for predicted, true in radarhpe.predict(model, sample):     # one pair for every
 
 **How PULSE works, in short.** Two kinds of information are in the signal: *where* something is (strength of the echo at every distance and angle) and *how it moves* (Doppler velocity). The movement is useful, but not everything that moves is the person: reflections and noise look like movement, too. PULSE therefore gives every movement cue a confidence between 0 and 1 (the *gate*), and lets each place in the scene look only at the cues close to it. The movement works as a prompt for the pose network. See the [paper](https://arxiv.org/abs/2605.13233) and [`radarhpe/archs/pulse/model.py`](../radarhpe/archs/pulse/model.py).
 
+### A second model: Agile
+
+[Agile mmWave HPE](https://github.com/DandongExpress/Agile-MmWave-Hpe) (ICME 2026) asks a different question: how much does a network still have to learn if we already know the physics?
+
+```bash
+python examples/demo_pose.py --model agile_hpe --save outputs/agile.gif
+```
+
+Fixed rules without any training do most of the work. They keep the region where a person can stand, keep the velocities that a body can have, and summarise the signal at three sizes: torso, limbs and joints. Only the small network at the end is learned. Agile has 5.1 million parameters, PULSE 12.4 million. See the [paper](https://arxiv.org/abs/2603.08236) and [`radarhpe/archs/agile/physics.py`](../radarhpe/archs/agile/physics.py).
+
+Agile looks at one frame and has no memory, so the skeleton trembles. An optional filter gives smooth movement:
+
+```python
+import radarhpe
+
+model = radarhpe.create_model('agile_hpe', pretrained=True, motion_filter=True)
+predicted, true = radarhpe.predict(model, radarhpe.load_sample())[1]
+```
+
+The other steps work with both models: write `agile_hpe` where you see `pulse_1f`.
+
 ---
 
 ## Step 4: Measure how good a pose is
 
 ```bash
-python eval.py --sample --models pulse_1f pulse_kf
+python eval.py --sample --models pulse_1f pulse_kf agile_hpe
 ```
 
 This prints a table with four metrics:
@@ -151,7 +172,7 @@ This prints a table with four metrics:
 
 Two warnings that save you time later:
 
-- **One metric is not enough.** A network that always predicts the same average pose has an AKV of 0, a low MPJVE when the person hardly moves, and is useless. Always read the velocity metrics together with MPJPE. AKV has no fixed best value: jitter raises it, too much smoothing lowers it. Compare it with the AKV of the true motion, which `eval.py` prints as well.
+- **One metric is not enough.** A network that always predicts the same average pose has an AKV of 0, a low MPJVE when the person hardly moves, and is useless. Always read the velocity metrics together with MPJPE. AKV has no fixed best value: jitter raises it, too much smoothing lowers it. Compare it with the AKV of the true motion, which `eval.py` prints as well. `agile_hpe` is a good example: without its motion filter, every frame is predicted on its own. MPJPE does not show the trembling, MPJVE and AKV do.
 - **The sample is only for practice.** It has two recordings. Which model is better can only be answered on the whole test set, in the next step.
 
 The metrics are a few lines each in [`radarhpe/metrics/pose_metrics.py`](../radarhpe/metrics/pose_metrics.py). You can use them for any prediction:
@@ -183,10 +204,10 @@ print('always the first pose:', mpjpe(true[:1], true).item(), 'mm')
     ```
 
     Afterwards the `.tar` file and `data/mmRadPose_rawdata` are no longer needed.
-3. Test PULSE on the test people:
+3. Test the released models on the test people:
 
     ```bash
-    python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf
+    python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf agile_hpe
     ```
 
     This takes a few minutes, mostly for reading 11 GB from the disk.
@@ -195,7 +216,7 @@ The first line of the table is the *average pose*: a "model" that ignores the ra
 
 **The split is by person.** Participants 1, 2 and 12 are the test set, participant 3 is for validation, the other eight are for training. Never split radar recordings by random frames: neighbouring frames are almost identical, so the network would see nearly the same frame in training and test, and the result would look far too good.
 
-Did you already prepare the data with the [PULSE repository](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation)? The format is the same: give that folder to `--root` and skip the preparation.
+Did you already prepare the data with the repository of [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) or [Agile](https://github.com/DandongExpress/Agile-MmWave-Hpe)? The format is the same: give that folder to `--root` and skip the preparation.
 
 ---
 
@@ -209,10 +230,10 @@ python train.py --config options/train/simple_cnn_mmradpose.yml
 
 One epoch takes about 10 seconds on an RTX 4090, the whole training has 10 epochs. After each one you see the error on the training people and on the validation person. The first keeps falling; when the second stops falling, the network starts to memorise the training people (*overfitting*).
 
-Compare the result with PULSE:
+Compare the result with PULSE and Agile:
 
 ```bash
-python eval.py --root data/mmradpose_prepared --models simple_cnn=checkpoints/simple_cnn_mmradpose/last.pth pulse_1f pulse_kf
+python eval.py --root data/mmradpose_prepared --models simple_cnn=checkpoints/simple_cnn_mmradpose/last.pth pulse_1f agile_hpe
 ```
 
 **Try this.** Settings can be changed without editing a file:
@@ -266,7 +287,7 @@ Then train and compare:
 
 ```bash
 python train.py --config options/train/my_model.yml
-python eval.py --root data/mmradpose_prepared --models my_model=checkpoints/my_model/last.pth simple_cnn=checkpoints/simple_cnn_mmradpose/last.pth pulse_1f
+python eval.py --root data/mmradpose_prepared --models my_model=checkpoints/my_model/last.pth simple_cnn=checkpoints/simple_cnn_mmradpose/last.pth pulse_1f agile_hpe
 ```
 
 A model that needs several frames sets `k_frames`, for example `k_frames = 9`. Its input is then `[batch, 9, 64, 64, 16]`, and the last frame is the current one. More: [Add your own model, dataset or metric](Instruction.md).
@@ -275,12 +296,13 @@ A model that needs several frames sets `k_frames`, for example `k_frames = 9`. I
 
 ## Step 8: Compare and improve
 
-You now have everything for a small research project: a dataset, a fair test, a baseline and a strong model. Some questions to start with:
+You now have everything for a small research project: a dataset, a fair test, a simple baseline and two published models. Some questions to start with:
 
 - **How much does the movement help?** Average the 16 Doppler bands in `forward` (`rad = rad.mean(-1, keepdim=True).expand_as(rad)`) and train again. What happens to MPJPE, and what to MPJVE?
 - **Which exercises are difficult?** Look at the error for each recording: `radarhpe.predict` returns one pair per recording, and `describe` in `radarhpe.data.mmradpose_dataset` gives the name of the exercise.
 - **Do more frames help?** Give your model nine frames instead of one.
 - **What does the gate of PULSE do?** The [PULSE repository](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) can train PULSE without the gate, without the local attention or without Doppler.
+- **How much has to be learned?** Agile replaces the first layers by fixed rules. Try some of them in front of your own network. The [Agile repository](https://github.com/DandongExpress/Agile-MmWave-Hpe) trains Agile in one or two minutes on an RTX 4090, so many experiments fit into one afternoon.
 
 Use the validation person (`--split val`) for all decisions and the test people only once at the end. Train each variant with several seeds (`--set train.seed=1`), because small differences are often chance.
 

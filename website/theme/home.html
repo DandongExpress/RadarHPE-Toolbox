@@ -3,6 +3,7 @@
 {% block container %}
 {% set colab = "https://colab.research.google.com/github/DandongExpress/RadarHPE-Toolbox/blob/main/notebooks/radar_to_pose.ipynb" %}
 {% set pulse = "https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation" %}
+{% set agile = "https://github.com/DandongExpress/Agile-MmWave-Hpe" %}
 <div class="home">
   <section class="hero">
     <div>
@@ -43,31 +44,42 @@
       </div>
       <div>
         <h3>Do your own research</h3>
-        <p>With a fair test and a strong model to compare with.</p>
+        <p>With a fair test and two published models to compare with.</p>
         <ol start="7">
           <li><a href="{{ 'tutorial/step-7/' | url }}">Write your own model</a></li>
-          <li><a href="{{ 'tutorial/step-8/' | url }}">Compare it with PULSE and improve it</a></li>
+          <li><a href="{{ 'tutorial/step-8/' | url }}">Compare with PULSE and Agile</a></li>
         </ol>
       </div>
     </div>
   </section>
 
-  <section class="pulse">
-    <div>
-      <h2>PULSE, the model in this tutorial</h2>
-      <p>Velocity tells a network how a body moves, but reflections and noise also look like movement. <strong>PULSE</strong> learns how far each velocity cue can be trusted, and uses the trusted ones as a prompt for the pose network. It was published at <strong>ICML 2026</strong>.</p>
-      <p class="links"><a href="https://arxiv.org/abs/2605.13233">Paper</a> <a href="{{ pulse }}">Code and weights</a> <a href="{{ 'models/' | url }}">Use it in Python</a></p>
-    </div>
-    <div>
-      <h3>Cite</h3>
-      <pre><code>@article{zheng2026doppler,
-  title={Doppler Prompting for Stable mmWave-based
-         Human Pose Estimation},
-  author={Zheng, Shuntian and Li, Jiaqi and
-          Lu, Xiaoman and He, Shuai and Guan, Yu},
+  <section>
+    <h2>The models in this tutorial</h2>
+    <div class="models">
+      <article>
+        <h3>PULSE <span>ICML 2026</span></h3>
+        <p>Velocity tells a network how a body moves, but reflections and noise also look like movement. PULSE learns how far each velocity cue can be trusted, and uses the trusted ones as a prompt for the pose network.</p>
+        <p class="links"><a href="https://arxiv.org/abs/2605.13233">Paper</a> <a href="{{ pulse }}">Code and weights</a> <a href="{{ 'models/#pulse' | url }}">Use it in Python</a></p>
+        <h4>Cite PULSE</h4>
+        <pre><code>@article{zheng2026doppler,
+  title={Doppler Prompting for Stable mmWave-based Human Pose Estimation},
+  author={Zheng, Shuntian and Li, Jiaqi and Lu, Xiaoman and He, Shuai and Guan, Yu},
   journal={arXiv preprint arXiv:2605.13233},
   year={2026}
 }</code></pre>
+      </article>
+      <article>
+        <h3>Agile <span>ICME 2026</span></h3>
+        <p>How much must a network learn if we already know the physics? Agile reads the radar signal with fixed rules about where a person can be and how a body can move. Only a small network at the end is learned.</p>
+        <p class="links"><a href="https://arxiv.org/abs/2603.08236">Paper</a> <a href="{{ agile }}">Code and weights</a> <a href="{{ 'models/#agile' | url }}">Use it in Python</a></p>
+        <h4>Cite Agile</h4>
+        <pre><code>@article{zheng2026learn,
+  title={Why Learn What Physics Already Knows? Realizing Agile mmWave-based Human Pose Estimation via Physics-Guided Preprocessing},
+  author={Zheng, Shuntian and Li, Jiaqi and Ni, Minzhe and Lu, Xiaoman and Guan, Yu},
+  journal={arXiv preprint arXiv:2603.08236},
+  year={2026}
+}</code></pre>
+      </article>
     </div>
   </section>
 </div>

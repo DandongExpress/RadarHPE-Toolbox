@@ -5,8 +5,8 @@
     python train.py --config options/train/simple_cnn_mmradpose.yml --set train.epochs=5 model.options.width=64
 
 After every epoch the model is tested on the validation split and saved as <out>/last.pth; run the same command again to
-continue an interrupted training. Test the result with eval.py. PULSE is trained in its own repository, see
-docs/ModelCard.md.
+continue an interrupted training. Test the result with eval.py. PULSE and Agile are trained in their own
+repositories, see docs/ModelCard.md.
 """
 import argparse
 import json
@@ -82,7 +82,7 @@ def train(cfg, out, device):
         model.train()
         start, total = time.time(), torch.zeros((), device=device)
         for radar, pose in loader:
-            loss = mpjpe(model(to_rad(train_set, radar.to(device))), pose.to(device))
+            loss = mpjpe(model(to_rad(train_set, radar.to(device), model)), pose.to(device))
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             optimizer.step()

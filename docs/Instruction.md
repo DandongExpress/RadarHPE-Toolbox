@@ -19,6 +19,7 @@ These methods work without further code and can be replaced:
 |---|---|
 | `predict_sequence(rad)` | poses for a whole recording; replace it if your model uses its previous output |
 | `load_checkpoint(checkpoint)` | loads a dictionary from `torch.load` |
+| `to_rad(radar)` | optional; own radar processing, used instead of that of the dataset. `agile_arch.py` shows how |
 | `set_pose_stats(mean, std)` | optional; `train.py` calls it with the mean and standard deviation of the training poses |
 
 To publish weights, add an entry with address and SHA-256 to `radarhpe/default_model_configs.yml`. Then `create_model('<name>', pretrained=True)` downloads them.

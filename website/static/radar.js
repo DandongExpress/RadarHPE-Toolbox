@@ -97,12 +97,14 @@
     return sample;
   }
 
+  const MODELS = [['PULSE', 'PULSE'], ['Agile', 'Agile']];
+  const LABELS = { PULSE: 'PULSE, from the radar only', Agile: 'Agile with motion filter, from the radar only' };
   const RECORDINGS = [['Lifting both arms', 60], ['Squats', 0]], LENGTH = 60, FPS = 15;
 
   async function player(root) {
     const show = (root.dataset.panels || 'map points pose').split(' ');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const state = { t: 11, start: 60, pfa: 1, yaw: 0, playing: false };
+    const state = { t: 11, start: 60, model: 'PULSE', pfa: 1, yaw: 0, playing: false };
     const panels = {}, row = el('div', { className: 'rf-row' });
     const ticks = [-1, 0, 1];
     if (show.includes('map')) {
@@ -141,7 +143,11 @@
       choice('Recording', RECORDINGS, state.start, v => { state.start = v; }));
     const legend = el('div', { className: 'rf-legend' });
     const key = (className, text, style = '') => legend.append(el('span', {}, el('i', { className, style }), text));
-    if (show.includes('pose')) { key('rf-key', 'PULSE, from the radar only'); key('rf-key rf-key-true', 'motion capture'); }
+    const modelName = el('span', {}, LABELS.PULSE);
+    if (show.includes('pose')) {
+      controls.append(choice('Model', MODELS, state.model, v => { state.model = v; modelName.textContent = LABELS[v]; }));
+      key('rf-key', modelName); key('rf-key rf-key-true', 'motion capture');
+    }
     if (panels.points) {
       key('rf-dot', 'towards the radar', `background:${speedColour(-1)}`);
       key('rf-dot', 'away from it', `background:${speedColour(1)}`);
@@ -199,7 +205,7 @@
         panels.pose.draw((ctx, px, py) => {
           const predicted = show.includes('pose');
           skeleton(ctx, px, py, data.true[i], predicted ? GREY : INK, predicted ? 2 : 3, predicted ? [2, 5] : []);
-          if (predicted) skeleton(ctx, px, py, data.predicted[i], BLUE, 3.5, []);
+          if (predicted) skeleton(ctx, px, py, data.predicted[state.model][i], BLUE, 3.5, []);
         });
       }
       slider.value = state.t;

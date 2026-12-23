@@ -10,7 +10,7 @@ def test_everything_listed_can_be_created():
         radarhpe.create_model(name)
     for name in radarhpe.list_metrics():
         assert callable(radarhpe.create_metric(name))
-    assert {'pulse_1f', 'pulse_kf', 'simple_cnn'} <= set(radarhpe.list_models())
+    assert {'pulse_1f', 'pulse_kf', 'agile_hpe', 'simple_cnn'} <= set(radarhpe.list_models())
     assert {'hupr', 'xrf55', 'mmradpose', 'mmvr'} <= set(radarhpe.list_datasets())
 
 

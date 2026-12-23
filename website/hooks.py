@@ -25,7 +25,7 @@ FIGURES = {
     'simulator': 'Or try it here. Move the target and watch what changes:\n\n<div data-figure="simulator"></div>',
     'points': 'Compare the three settings here. The points of the last five frames are shown together:\n\n'
               '<div data-figure="player" data-panels="map points true" data-pfa></div>',
-    'pose': 'You can also stop the recording and turn the skeleton:\n\n'
+    'pose': 'You can also stop the recording, turn the skeleton, or choose the second model of this step:\n\n'
             '<div data-figure="player" data-panels="map points pose"></div>',
 }
 slug = slugify(case='lower')

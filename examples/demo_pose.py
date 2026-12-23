@@ -4,7 +4,7 @@
     python examples/demo_pose.py --save outputs/pose.gif
     python examples/demo_pose.py --recording 0 --model pulse_kf --save outputs/squats.gif
 
-The released weights (25 MB) are downloaded once.
+The released weights (at most 25 MB) are downloaded once.
 """
 import argparse
 from pathlib import Path

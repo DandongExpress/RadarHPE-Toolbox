@@ -3,3 +3,4 @@ max-line-length = 120
 extend-ignore = E203,W503
 per-file-ignores =
     radarhpe/archs/pulse/*.py: E501
+    radarhpe/archs/agile/*.py: E501

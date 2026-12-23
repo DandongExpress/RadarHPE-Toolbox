@@ -119,3 +119,34 @@ def test_training_runs_and_continues(tmp_path, capsys):
     assert 'continuing after epoch 3' in capsys.readouterr().out
     model = radarhpe.create_model('simple_cnn', pretrained=str(tmp_path / 'last.pth'))
     assert np.isfinite(radarhpe.evaluate(model, radarhpe.load_sample())['MPJPE'])
+
+
+def test_agile_uses_its_own_radar_processing(sample):
+    torch.manual_seed(0)
+    model = radarhpe.create_model('agile_hpe')
+    assert round(sum(p.numel() for p in model.parameters()) / 1e6, 1) == 5.1
+    radar, _ = sample.load(range(60, 63))
+    rad = model.to_rad(radar)
+    assert rad.shape == (3, 64, 64, 16) and rad.min() >= 0  # magnitudes, not the logarithms of the dataset
+    predicted, _ = radarhpe.predict(model, sample)[1]
+    assert torch.allclose(predicted[:3], model.predict(rad), atol=1e-2)
+
+    smooth = radarhpe.create_model('agile_hpe', motion_filter=True)
+    smooth.load_state_dict(model.state_dict())
+    filtered, _ = radarhpe.predict(smooth, sample)[1]
+    assert torch.allclose(filtered[0], predicted[0], atol=1e-2)
+    assert akv(filtered) <= akv(predicted)
+
+
+def test_checkpoint_of_the_agile_repository(tmp_path, sample):
+    from radarhpe.archs.agile import AgileMmWaveHPE
+    from radarhpe.archs.agile_arch import SETTINGS
+    config = {**SETTINGS, 'hidden_dims': [32, 32]}
+    net = AgileMmWaveHPE(config).eval()
+    weights = {k: v.half() if v.is_floating_point() else v for k, v in net.state_dict().items()}
+    torch.save({'config': {'model': config}, 'model': weights}, tmp_path / 'agile.pt')
+    model = radarhpe.create_model('agile_hpe', pretrained=str(tmp_path / 'agile.pt'))
+    assert model.net.config['hidden_dims'] == [32, 32]
+    assert all(p.dtype == torch.float32 for p in model.parameters())
+    rad = model.to_rad(sample.load([5])[0])
+    assert torch.equal(model.predict(rad), model.net(rad))

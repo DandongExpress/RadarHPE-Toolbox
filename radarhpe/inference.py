@@ -16,7 +16,7 @@ import radarhpe
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('-m', '--model', default='pulse_1f', help='name of the model')
-    parser.add_argument('-r', '--rad', help='.npy file with consecutive frames, as from `MMRadPoseDataset.to_rad`')
+    parser.add_argument('-r', '--rad', help='.npy file with consecutive frames from `to_rad`, see docs/ModelCard.md')
     parser.add_argument('--weights', default=True, help='checkpoint file or name of released weights')
     parser.add_argument('--save', help='output file: .npy for the poses, .gif for an animation')
     parser.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')

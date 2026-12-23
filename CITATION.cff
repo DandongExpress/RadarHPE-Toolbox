@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: >-
   If you use the tutorial, the toolbox or PULSE, please cite the PULSE paper.
-  If you use another model, please cite its paper as well.
+  If you use another model, such as Agile, please cite its paper as well.
 version: 0.2.0
 title: "RadarHPE-Toolbox: mmWave Radar Human Pose Estimation, Step by Step"
 type: software

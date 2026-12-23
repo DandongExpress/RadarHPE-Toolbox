@@ -2,9 +2,10 @@
 
 ## 0.2.0
 
-**PULSE is integrated**
+**PULSE and Agile are integrated**
 
 - `pulse_1f` and `pulse_kf` are the real networks of the [PULSE repository](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) with its released weights (`pretrained=True`).
+- `agile_hpe` is the network of the [Agile repository](https://github.com/DandongExpress/Agile-MmWave-Hpe) (ICME 2026) with its released weights and its optional motion filter. Models can bring their own radar processing (`to_rad`).
 - mmRadPose: preparation script, split by person, windows of several frames, and a sample of 120 real frames in `samples/mmradpose`.
 - `radarhpe.predict` and `radarhpe.evaluate`; `eval.py` compares several models in one table.
 
@@ -25,7 +26,7 @@
 
 **Removed**
 
-- The placeholders `agile_hpe` and `pppr`, which could not be run, and their configurations. `create_model` now names the repositories of these papers.
+- The placeholder `pppr`, which could not be run, and its configuration. `create_model` now names the repository of this paper.
 - The options `--config` of `eval.py` and `--ckpt` of `radarhpe.inference`; use `--models NAME=FILE` and `--weights`.
 
 ## 0.1.0

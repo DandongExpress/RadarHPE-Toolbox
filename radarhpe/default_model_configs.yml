@@ -35,6 +35,23 @@ pulse_kf:
       url: https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation/raw/main/checkpoints/PULSE-KF9-stab-AKV5.4_mmRadPose_26j_test-p1p2p12_ep20_seed2.pt
       sha256: f4f91aca3f08a9ef79bae83a071d4cea98aac0542adb8ad8b82ac337eb32d327
 
+agile_hpe:
+  display_name: "Agile mmWave HPE"
+  paper: "Why Learn What Physics Already Knows? Realizing Agile mmWave-based Human Pose Estimation via Physics-Guided Preprocessing, ICME 2026"
+  arxiv: "2603.08236"
+  repository: https://github.com/DandongExpress/Agile-MmWave-Hpe
+  datasets: [mmRadPose]
+  checkpoints:
+    mmradpose_seed0:
+      url: https://github.com/DandongExpress/Agile-MmWave-Hpe/raw/main/checkpoints/Agile-1F_mmRadPose_26j_test-p1p2p12_ep20_seed0.pt
+      sha256: 7466639a89300bdd99899ee98ea9bbb5825e9c1ab789edb20b8f973e67d48b91
+    mmradpose_seed1:
+      url: https://github.com/DandongExpress/Agile-MmWave-Hpe/raw/main/checkpoints/Agile-1F_mmRadPose_26j_test-p1p2p12_ep20_seed1.pt
+      sha256: 3681efcd4afd52353316129f35973a552f3be51333e8a6e4925c174612e1a251
+    mmradpose_seed2:
+      url: https://github.com/DandongExpress/Agile-MmWave-Hpe/raw/main/checkpoints/Agile-1F_mmRadPose_26j_test-p1p2p12_ep20_seed2.pt
+      sha256: 4c2d073ba0af488f1bcdf7f0240adcaeb7cdef41c1c5d565bab7500124f017dd
+
 simple_cnn:
   display_name: "Small CNN to start from"
   paper: "none (example of this toolbox)"
@@ -43,10 +60,6 @@ simple_cnn:
 
 # Not part of the toolbox yet; `create_model` points to the repository of the paper.
 planned:
-  agile_hpe:
-    paper: "Why Learn What Physics Already Knows? Realizing Agile mmWave-based Human Pose Estimation via Physics-Guided Preprocessing, ICME 2026"
-    arxiv: "2603.08236"
-    repository: https://github.com/DandongExpress/Agile-MmWave-Hpe
   pppr:
     paper: "Person Parametric Physics-informed Representation for mmWave-based Human Pose Estimation, ACM IMWUT / UbiComp 2026"
     arxiv: "2512.23054"

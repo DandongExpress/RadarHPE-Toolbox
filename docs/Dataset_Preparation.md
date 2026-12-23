@@ -2,7 +2,7 @@
 
 | Dataset | `create_dataset` | In the toolbox |
 |---|---|---|
-| [mmRadPose](#mmradpose) | `'mmradpose'` | sample included, preparation script, split, released PULSE weights |
+| [mmRadPose](#mmradpose) | `'mmradpose'` | sample included, preparation script, split, released PULSE and Agile weights |
 | [HuPR](#hupr) | `'hupr'` | heatmap tools and plots; training data after your own conversion |
 | [XRF55](#xrf55-and-mmvr) | `'xrf55'` | after your own conversion |
 | [MMVR](#xrf55-and-mmvr) | `'mmvr'` | after your own conversion |
@@ -40,7 +40,7 @@ item['pose']    # [26, 3] in mm, relative to the hips
 
 With `k_frames=9`, `rad` gets a leading axis with the last nine frames.
 
-**Split.** By person: participants 1, 2 and 12 for testing, 3 for validation, the other eight for training. It is the split of the released PULSE weights. If you change it (`test_people`, `val_people`), these weights have seen some of your test people.
+**Split.** By person: participants 1, 2 and 12 for testing, 3 for validation, the other eight for training. It is the split of the released PULSE and Agile weights. If you change it (`test_people`, `val_people`), these weights have seen some of your test people.
 
 **Axes of the joints.** Room coordinates: $x$ to the right (seen from the radar), $y$ away from the radar, $z$ up. The names of the joints and the bones are `JOINTS` and `BONES` in [`radarhpe/data/mmradpose_dataset.py`](../radarhpe/data/mmradpose_dataset.py).
 

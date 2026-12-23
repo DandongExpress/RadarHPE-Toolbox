@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Compare models on the same data with the same metrics.
 
-    python eval.py --sample --models pulse_1f pulse_kf                 # 120 real frames, no download of the dataset
+    python eval.py --sample --models pulse_1f pulse_kf agile_hpe       # 120 real frames, no download of the dataset
     python eval.py --root data/mmradpose_prepared --models pulse_1f simple_cnn=checkpoints/simple_cnn_mmradpose/last.pth
 
 A model is given as NAME (released weights) or NAME=WEIGHTS. WEIGHTS is a file or the name of released weights, such as
@@ -28,7 +28,7 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--root', help='folder of the prepared dataset')
     source.add_argument('--sample', action='store_true', help='use the small sample of the repository')
-    parser.add_argument('--models', nargs='+', default=['pulse_1f', 'pulse_kf'], metavar='NAME[=WEIGHTS]')
+    parser.add_argument('--models', nargs='+', default=['pulse_1f', 'pulse_kf', 'agile_hpe'], metavar='NAME[=WEIGHTS]')
     parser.add_argument('--dataset', default='mmradpose')
     parser.add_argument('--split', default='test')
     parser.add_argument('--save', help='also write the results to this JSON file')
