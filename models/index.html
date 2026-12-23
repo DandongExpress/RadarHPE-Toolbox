@@ -1176,6 +1176,11 @@
 </tbody>
 </table>
 <p>All models take <code>[batch, 64 range, 64 angle, 16 Doppler]</code> (with a window axis after <code>batch</code> if they use several frames) and return <code>[batch, 26, 3]</code>, joints in mm relative to the hips. <code>agile_hpe</code> uses the same axes, but its own radar processing, see <a href="#agile">below</a>. <code>radarhpe.predict</code> and <code>radarhpe.evaluate</code> choose the right one.</p>
+<p><strong>Hugging Face.</strong> The same weights are also on Hugging Face: <a href="https://huggingface.co/shuntian-zheng/PULSE-mmWave-HPE">PULSE</a> and <a href="https://huggingface.co/shuntian-zheng/Agile-mmWave-HPE">Agile</a>. To load them from there, install <code>huggingface_hub</code> (<code>pip install huggingface_hub</code>) and give the name of the repository:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">radarhpe</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">radarhpe</span><span class="o">.</span><span class="n">create_model</span><span class="p">(</span><span class="s1">'pulse_1f'</span><span class="p">,</span> <span class="n">pretrained</span><span class="o">=</span><span class="s1">'shuntian-zheng/PULSE-mmWave-HPE'</span><span class="p">)</span>
+</code></pre></div>
 <hr />
 <h2 id="pulse">PULSE<a class="headerlink" href="#pulse" title="Permanent link">&para;</a></h2>
 <p><em>Doppler Prompting for Stable mmWave-based Human Pose Estimation</em>, ICML 2026 · <a href="https://arxiv.org/abs/2605.13233">Paper</a> · <a href="https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation">Code</a></p>

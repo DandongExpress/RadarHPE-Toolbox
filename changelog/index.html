@@ -1075,6 +1075,7 @@
 <ul>
 <li><code>pulse_1f</code> and <code>pulse_kf</code> are the real networks of the <a href="https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation">PULSE repository</a> with its released weights (<code>pretrained=True</code>).</li>
 <li><code>agile_hpe</code> is the network of the <a href="https://github.com/DandongExpress/Agile-MmWave-Hpe">Agile repository</a> (ICME 2026) with its released weights and its optional motion filter. Models can bring their own radar processing (<code>to_rad</code>).</li>
+<li>Weights can be loaded from Hugging Face: <code>pretrained='shuntian-zheng/PULSE-mmWave-HPE'</code> or <code>'shuntian-zheng/Agile-mmWave-HPE'</code>.</li>
 <li>mmRadPose: preparation script, split by person, windows of several frames, and a sample of 120 real frames in <code>samples/mmradpose</code>.</li>
 <li><code>radarhpe.predict</code> and <code>radarhpe.evaluate</code>; <code>eval.py</code> compares several models in one table.</li>
 </ul>

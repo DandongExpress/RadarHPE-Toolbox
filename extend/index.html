@@ -1176,6 +1176,10 @@
 </tbody>
 </table>
 <p>To publish weights, add an entry with address and SHA-256 to <code>radarhpe/default_model_configs.yml</code>. Then <code>create_model('&lt;name&gt;', pretrained=True)</code> downloads them.</p>
+<p>You can also keep them in your own Hugging Face repository. Add a <code>config.json</code> that names the files, the first one is the default:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"checkpoints"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"my_model"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"my_model_seed0.pth"</span><span class="p">,</span><span class="w"> </span><span class="s2">"my_model_seed1.pth"</span><span class="p">]}}</span>
+</code></pre></div>
+<p>Then everybody can load them with <code>create_model('my_model', pretrained='&lt;user&gt;/&lt;repository&gt;')</code>.</p>
 <h2 id="a-dataset">A dataset<a class="headerlink" href="#a-dataset" title="Permanent link">&para;</a></h2>
 <p>Create <code>radarhpe/data/&lt;name&gt;_dataset.py</code>. For files in one of the <a href="../datasets/#layouts-for-your-own-data">standard layouts</a> this is enough:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">radarhpe.data.base_radar_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseRadarPoseDataset</span>
