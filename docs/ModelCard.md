@@ -73,4 +73,4 @@ These models are not in the toolbox yet. `create_model` tells you where to find 
 
 ## Add your model
 
-See [step 7 of the tutorial](Tutorials.md#step-7-write-your-own-model) and [Instruction.md](Instruction.md).
+See [step 7 of the tutorial](Tutorials.md#step-7-write-your-own-model) and [Add your own model, dataset or metric](Instruction.md).

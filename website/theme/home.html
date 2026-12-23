@@ -1,0 +1,74 @@
+{% extends "main.html" %}
+{% block htmltitle %}<title>Learn mmWave radar human pose estimation, step by step | {{ config.site_name }}</title>{% endblock %}
+{% block container %}
+{% set colab = "https://colab.research.google.com/github/DandongExpress/RadarHPE-Toolbox/blob/main/notebooks/radar_to_pose.ipynb" %}
+{% set pulse = "https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation" %}
+<div class="home">
+  <section class="hero">
+    <div>
+      <h1>From radar signal to human pose</h1>
+      <p class="lead">A small radar can see how a person moves, without a camera. Learn how, step by step, with real recordings and models that you can run yourself.</p>
+      <p class="actions">
+        <a class="button" href="{{ 'tutorial/' | url }}">Start the tutorial</a>
+        <a href="{{ colab }}">Open the notebook in Colab</a>
+      </p>
+      <p class="need">You need basic Python. You do not need to know radar, and the first steps run on any computer.</p>
+    </div>
+    <div class="live">
+      <div data-figure="player" data-panels="map pose" data-autoplay></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What you will do</h2>
+    <div class="path">
+      <div>
+        <h3>See the signal</h3>
+        <p>With a small sample, on any computer or in Colab.</p>
+        <ol start="0">
+          <li><a href="{{ 'tutorial/step-0/' | url }}">Install the toolbox</a></li>
+          <li><a href="{{ 'tutorial/step-1/' | url }}">Look at a radar signal</a></li>
+          <li><a href="{{ 'tutorial/step-2/' | url }}">Make a point cloud</a></li>
+          <li><a href="{{ 'tutorial/step-3/' | url }}">Predict a pose with PULSE</a></li>
+          <li><a href="{{ 'tutorial/step-4/' | url }}">Measure how good a pose is</a></li>
+        </ol>
+      </div>
+      <div>
+        <h3>Train a network</h3>
+        <p>With the full dataset: 12 people, 12 exercises.</p>
+        <ol start="5">
+          <li><a href="{{ 'tutorial/step-5/' | url }}">Get the full dataset</a></li>
+          <li><a href="{{ 'tutorial/step-6/' | url }}">Train your first network</a></li>
+        </ol>
+      </div>
+      <div>
+        <h3>Do your own research</h3>
+        <p>With a fair test and a strong model to compare with.</p>
+        <ol start="7">
+          <li><a href="{{ 'tutorial/step-7/' | url }}">Write your own model</a></li>
+          <li><a href="{{ 'tutorial/step-8/' | url }}">Compare it with PULSE and improve it</a></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="pulse">
+    <div>
+      <h2>PULSE, the model in this tutorial</h2>
+      <p>Velocity tells a network how a body moves, but reflections and noise also look like movement. <strong>PULSE</strong> learns how far each velocity cue can be trusted, and uses the trusted ones as a prompt for the pose network. It was published at <strong>ICML 2026</strong>.</p>
+      <p class="links"><a href="https://arxiv.org/abs/2605.13233">Paper</a> <a href="{{ pulse }}">Code and weights</a> <a href="{{ 'models/' | url }}">Use it in Python</a></p>
+    </div>
+    <div>
+      <h3>Cite</h3>
+      <pre><code>@article{zheng2026doppler,
+  title={Doppler Prompting for Stable mmWave-based
+         Human Pose Estimation},
+  author={Zheng, Shuntian and Li, Jiaqi and
+          Lu, Xiaoman and He, Shuai and Guan, Yu},
+  journal={arXiv preprint arXiv:2605.13233},
+  year={2026}
+}</code></pre>
+    </div>
+  </section>
+</div>
+{% endblock %}

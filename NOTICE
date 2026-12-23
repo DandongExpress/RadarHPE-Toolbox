@@ -9,7 +9,18 @@ The code of this repository is released under the MIT License, see LICENSE.
    License: MIT License, same author
 
 2. Sample of the mmRadPose dataset
-   Files:   samples/mmradpose/, and the figures made from it in docs/assets/ and notebooks/
+   Files:   samples/mmradpose/, and what is made from it: the figures in docs/assets/ and notebooks/,
+            sample.json, maps.png and share.jpg in website/static/
    Source:  Lukas Engel et al., https://zenodo.org/records/14738837
    License: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0), not MIT
    Changes: described in samples/mmradpose/README.md
+
+3. KaTeX, formulas on the website
+   Files:   website/static/katex/
+   Source:  https://katex.org/, version 0.16.22, stylesheet reduced to the woff2 fonts
+   License: MIT License, see website/static/katex/LICENSE
+
+4. Lato, font of the website
+   Files:   website/static/fonts/
+   Source:  https://www.latofonts.com/
+   License: SIL Open Font License 1.1, see website/static/fonts/LICENSE.txt

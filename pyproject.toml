@@ -35,6 +35,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest", "flake8"]
 hub = ["huggingface_hub"]
+website = ["mkdocs-material>=9.6,<10"]
 
 [project.urls]
 Homepage = "https://github.com/DandongExpress/RadarHPE-Toolbox"

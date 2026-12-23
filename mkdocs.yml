@@ -1,0 +1,87 @@
+# Website of the tutorial. The text comes from docs/, website/hooks.py turns it into pages.
+#   pip install -e ".[website]"
+#   mkdocs serve        preview at http://127.0.0.1:8000
+#   mkdocs gh-deploy    publish on GitHub Pages
+site_name: RadarHPE-Toolbox
+site_description: Learn mmWave radar human pose estimation step by step, from the raw radar signal to 3D joints, with real data and the released PULSE models.
+site_author: Shuntian Zheng
+site_url: https://dandongexpress.github.io/RadarHPE-Toolbox/
+repo_url: https://github.com/DandongExpress/RadarHPE-Toolbox
+repo_name: RadarHPE-Toolbox
+edit_uri: ""
+copyright: >-
+  <a href="https://zhengshuntian.github.io/">Shuntian Zheng</a>, University of Warwick. Code: MIT.
+  Radar data and the figures made from them: <a href="https://zenodo.org/records/14738837">mmRadPose</a> by L. Engel et al.,
+  <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+
+docs_dir: docs
+hooks: [website/hooks.py]
+
+theme:
+  name: material
+  custom_dir: website/theme
+  language: en
+  font: false
+  palette: {scheme: default, primary: custom, accent: custom}
+  icon: {repo: fontawesome/brands/github}
+  logo: static/logo.svg
+  favicon: static/logo.svg
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.footer
+    - navigation.top
+    - toc.follow
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - Tutorial:
+      - tutorial/index.md
+      - tutorial/step-0.md
+      - tutorial/step-1.md
+      - tutorial/step-2.md
+      - tutorial/step-3.md
+      - tutorial/step-4.md
+      - tutorial/step-5.md
+      - tutorial/step-6.md
+      - tutorial/step-7.md
+      - tutorial/step-8.md
+      - tutorial/help.md
+  - Radar basics: fundamentals.md
+  - Reference:
+      - models.md
+      - datasets.md
+      - extend.md
+      - changelog.md
+
+extra_css:
+  - static/katex/katex.min.css
+  - static/site.css
+extra_javascript:
+  - static/katex/katex.min.js
+  - static/katex/auto-render.min.js
+  - static/math.js
+  - static/radar.js
+
+extra:
+  generator: false
+
+plugins: [search]
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - sane_lists
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+  - pymdownx.arithmatex: {generic: true}
+  - pymdownx.highlight: {anchor_linenums: false}
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+
+validation:
+  links: {anchors: warn, not_found: warn, unrecognized_links: warn}

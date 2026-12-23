@@ -65,6 +65,8 @@ python examples/demo_heatmap.py --synthetic --save outputs/known.png
 
 The command prints the distance and velocity of two simulated targets. Find both in the last picture. Then change `TARGETS` at the top of [`examples/demo_heatmap.py`](../examples/demo_heatmap.py) and predict what will move before you run it again.
 
+<!-- figure: simulator -->
+
 The formulas behind these pictures are in [mmWave radar fundamentals](MmWave_Fundamentals.md).
 
 ---
@@ -95,6 +97,8 @@ python examples/demo_cfar_pointcloud.py --pfa 1e-10 --save outputs/fewer_points.
 
 More points show more of the body, but also more noise. `--frame 0` to `--frame 119` shows other moments: 0 to 59 are the squats, 60 to 119 the arms.
 
+<!-- figure: points -->
+
 ---
 
 ## Step 3: Predict a pose with PULSE
@@ -108,6 +112,8 @@ python examples/demo_pose.py --save outputs/pose.gif
 It takes about half a minute without a GPU. Open `outputs/pose.gif` in a browser:
 
 ![Radar signal, point cloud and predicted pose](assets/step3_pose.gif)
+
+<!-- figure: pose -->
 
 Blue is the prediction from the radar signal, the grey dashed line is motion capture. PULSE was not trained with this person.
 
@@ -170,20 +176,20 @@ print('always the first pose:', mpjpe(true[:1], true).item(), 'mm')
 1. Download `mmRadPose_rawdata.tar` (71 GB) from [Zenodo](https://zenodo.org/records/14738837) and save it in the folder `RadarHPE-Toolbox`.
 2. Unpack it and prepare it for training. The second command takes about 15 minutes and writes 22 GB:
 
-   ```bash
-   mkdir -p data
-   tar -xf mmRadPose_rawdata.tar -C data/
-   python -m radarhpe.data.prepare_mmradpose --data data/mmRadPose_rawdata --out data/mmradpose_prepared
-   ```
+    ```bash
+    mkdir -p data
+    tar -xf mmRadPose_rawdata.tar -C data/
+    python -m radarhpe.data.prepare_mmradpose --data data/mmRadPose_rawdata --out data/mmradpose_prepared
+    ```
 
-   Afterwards the `.tar` file and `data/mmRadPose_rawdata` are no longer needed.
+    Afterwards the `.tar` file and `data/mmRadPose_rawdata` are no longer needed.
 3. Test PULSE on the test people:
 
-   ```bash
-   python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf
-   ```
+    ```bash
+    python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf
+    ```
 
-   This takes a few minutes, mostly for reading 11 GB from the disk.
+    This takes a few minutes, mostly for reading 11 GB from the disk.
 
 The first line of the table is the *average pose*: a "model" that ignores the radar. Every useful model must be clearly better.
 
@@ -263,7 +269,7 @@ python train.py --config options/train/my_model.yml
 python eval.py --root data/mmradpose_prepared --models my_model=checkpoints/my_model/last.pth simple_cnn=checkpoints/simple_cnn_mmradpose/last.pth pulse_1f
 ```
 
-A model that needs several frames sets `k_frames`, for example `k_frames = 9`. Its input is then `[batch, 9, 64, 64, 16]`, and the last frame is the current one. More about models, datasets and metrics: [Instruction.md](Instruction.md).
+A model that needs several frames sets `k_frames`, for example `k_frames = 9`. Its input is then `[batch, 9, 64, 64, 16]`, and the last frame is the current one. More: [Add your own model, dataset or metric](Instruction.md).
 
 ---
 

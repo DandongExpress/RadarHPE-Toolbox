@@ -38,3 +38,7 @@ Thumbs.db
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Website build
+/site/
+/.cache/

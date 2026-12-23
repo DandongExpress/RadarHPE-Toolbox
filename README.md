@@ -4,7 +4,7 @@
 
 **Learn the signal. Train the model. Benchmark fairly. Contribute your method.**
 
-RadarHPE-Toolbox takes you from the raw signal of a **millimetre-wave (mmWave) radar** to a **3D human pose**. Newcomers follow a [step-by-step tutorial](docs/Tutorials.md) with real data. Researchers get data preparation, a fair split, metrics and released models such as [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) (ICML 2026) behind one interface.
+RadarHPE-Toolbox takes you from the raw signal of a **millimetre-wave (mmWave) radar** to a **3D human pose**. Newcomers follow a [step-by-step tutorial](https://dandongexpress.github.io/RadarHPE-Toolbox/) with real data. Researchers get data preparation, a fair split, metrics and released models such as [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) (ICML 2026) behind one interface.
 
 <p align="center">
   <img src="docs/assets/step3_pose.gif" alt="Radar signal, point cloud, and the pose predicted by PULSE next to motion capture" width="92%"/>
@@ -15,7 +15,7 @@ RadarHPE-Toolbox takes you from the raw signal of a **millimetre-wave (mmWave) r
 Developed by [Shuntian Zheng](https://zhengshuntian.github.io/), University of Warwick.
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DandongExpress/RadarHPE-Toolbox/blob/main/notebooks/radar_to_pose.ipynb)
-[![Tutorial](https://img.shields.io/badge/docs-Tutorial-0A66C2)](docs/Tutorials.md)
+[![Tutorial](https://img.shields.io/badge/website-Tutorial-0A66C2)](https://dandongexpress.github.io/RadarHPE-Toolbox/)
 [![Paper](https://img.shields.io/badge/PULSE-arXiv%3A2605.13233-b31b1b)](https://arxiv.org/abs/2605.13233)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue)](pyproject.toml)

@@ -64,6 +64,6 @@ pytest
 ```
 
 - Add a small test to `tests/` that needs no download of a dataset.
-- Describe the model in [ModelCard.md](ModelCard.md) or the dataset in [Dataset_Preparation.md](Dataset_Preparation.md).
+- Describe the model in [Models](ModelCard.md) or the dataset in [Datasets](Dataset_Preparation.md).
 - If you copy code from another project, keep its licence header and add it to `NOTICE`.
 - For a larger change, please open an issue first.
