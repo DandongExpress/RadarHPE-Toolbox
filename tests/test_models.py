@@ -1,5 +1,7 @@
 """Models, data sample, evaluation and training on the CPU. Nothing is downloaded."""
 import json
+import sys
+import types
 
 import numpy as np
 import pytest
@@ -150,3 +152,15 @@ def test_checkpoint_of_the_agile_repository(tmp_path, sample):
     assert all(p.dtype == torch.float32 for p in model.parameters())
     rad = model.to_rad(sample.load([5])[0])
     assert torch.equal(model.predict(rad), model.net(rad))
+
+
+def test_weights_from_hugging_face(tmp_path, monkeypatch):
+    model = radarhpe.create_model('simple_cnn', width=32)
+    torch.save(model.state_dict(), tmp_path / 'weights.pth')
+    (tmp_path / 'config.json').write_text(json.dumps({'checkpoints': {'simple_cnn': ['weights.pth']}}))
+    hub = types.SimpleNamespace(hf_hub_download=lambda repo_id, filename, cache_dir: str(tmp_path / filename))
+    monkeypatch.setitem(sys.modules, 'huggingface_hub', hub)
+    loaded = radarhpe.create_model('simple_cnn', pretrained='somebody/some-model')
+    assert torch.equal(loaded.head[1].weight, model.head[1].weight)
+    with pytest.raises(ValueError, match='only for: simple_cnn'):
+        radarhpe.create_model('pulse_1f', pretrained='somebody/some-model')

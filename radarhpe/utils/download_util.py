@@ -1,5 +1,6 @@
-"""Download released weights and the small data sample; every file is checked against its SHA-256."""
+"""Download released weights and the small data sample."""
 import hashlib
+import json
 import os
 from pathlib import Path
 from typing import Union
@@ -69,8 +70,17 @@ def resolve_weights(model: str, source: Union[bool, str, Path]) -> Path:
     try:
         from huggingface_hub import hf_hub_download
     except ImportError as error:
-        raise ImportError('downloads from the Hugging Face Hub need `pip install huggingface_hub`') from error
-    return Path(hf_hub_download(repo_id=source, filename='pytorch_model.bin', cache_dir=str(CACHE_DIR)))
+        raise ImportError('downloads from Hugging Face need `pip install huggingface_hub`') from error
+
+    def fetch(name):
+        return Path(hf_hub_download(repo_id=source, filename=name, cache_dir=str(CACHE_DIR / 'huggingface')))
+
+    # config.json: {"checkpoints": {"<model of the toolbox>": ["<file>", ...]}}
+    files = json.loads(fetch('config.json').read_text(encoding='utf-8')).get('checkpoints', {})
+    if model not in files:
+        names = ', '.join(files) or 'no model of the toolbox'
+        raise ValueError(f"{source} has no weights for '{model}', only for: {names}")
+    return fetch(files[model][0])
 
 
 SAMPLE_URL = 'https://raw.githubusercontent.com/DandongExpress/RadarHPE-Toolbox/main/samples/mmradpose'

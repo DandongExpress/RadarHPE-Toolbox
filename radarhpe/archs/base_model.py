@@ -58,7 +58,7 @@ class BaseRadarHPEModel(nn.Module):
 
         Args:
             source: True for the released weights, the name of one of several released files (``docs/ModelCard.md``), a
-                local file, or a Hugging Face Hub repository id.
+                local file, or a Hugging Face repository such as ``shuntian-zheng/PULSE-mmWave-HPE``.
         """
         from radarhpe.utils.download_util import resolve_weights
         path = resolve_weights(self.name, source)

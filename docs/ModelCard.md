@@ -11,6 +11,14 @@
 
 All models take `[batch, 64 range, 64 angle, 16 Doppler]` (with a window axis after `batch` if they use several frames) and return `[batch, 26, 3]`, joints in mm relative to the hips. `agile_hpe` uses the same axes, but its own radar processing, see [below](#agile). `radarhpe.predict` and `radarhpe.evaluate` choose the right one.
 
+**Hugging Face.** The same weights are also on Hugging Face: [PULSE](https://huggingface.co/shuntian-zheng/PULSE-mmWave-HPE) and [Agile](https://huggingface.co/shuntian-zheng/Agile-mmWave-HPE). To load them from there, install `huggingface_hub` (`pip install huggingface_hub`) and give the name of the repository:
+
+```python
+import radarhpe
+
+model = radarhpe.create_model('pulse_1f', pretrained='shuntian-zheng/PULSE-mmWave-HPE')
+```
+
 ---
 
 ## PULSE

@@ -62,7 +62,7 @@ def main():
         axes[1].set(title='Point cloud (CFAR)', xlabel='Right of the radar (m)', ylabel='Above the radar (m)')
         front_view(axes[2], true[t], color='#a5a49e', lw=2, ls='--', label='motion capture')
         front_view(axes[2], predicted[t], color='#2a78d6', lw=2.5, label=f'{args.model}, from radar only')
-        axes[2].legend(loc='lower center', ncols=2, fontsize=8, frameon=False)
+        axes[2].legend(loc='lower center', ncols=2, fontsize=8, frameon=False, columnspacing=1, handlelength=1.5)
         axes[2].set(title='Pose', xlabel='Right of the hips (m)', ylabel='Above the hips (m)')
         for ax in axes[1:]:
             ax.set(xlim=(-1.3, 1.3), ylim=(-1.3, 1.2), aspect='equal')

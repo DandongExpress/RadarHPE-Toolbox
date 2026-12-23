@@ -31,7 +31,8 @@ def create_model(name: str, pretrained=None, device: str = 'cpu', **options):
 
     Args:
         name: a name from :func:`list_models`.
-        pretrained: True for the released weights, the name of a released file (``docs/ModelCard.md``), or a local path.
+        pretrained: True for the released weights, the name of a released file (``docs/ModelCard.md``), a local path, or
+            a Hugging Face repository.
         device: torch device.
         **options: passed to the model. A checkpoint written by ``train.py`` brings its own options.
     """

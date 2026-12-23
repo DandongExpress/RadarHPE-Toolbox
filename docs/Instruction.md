@@ -24,6 +24,14 @@ These methods work without further code and can be replaced:
 
 To publish weights, add an entry with address and SHA-256 to `radarhpe/default_model_configs.yml`. Then `create_model('<name>', pretrained=True)` downloads them.
 
+You can also keep them in your own Hugging Face repository. Add a `config.json` that names the files, the first one is the default:
+
+```json
+{"checkpoints": {"my_model": ["my_model_seed0.pth", "my_model_seed1.pth"]}}
+```
+
+Then everybody can load them with `create_model('my_model', pretrained='<user>/<repository>')`.
+
 ## A dataset
 
 Create `radarhpe/data/<name>_dataset.py`. For files in one of the [standard layouts](Dataset_Preparation.md#layouts-for-your-own-data) this is enough:

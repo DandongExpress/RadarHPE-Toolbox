@@ -18,6 +18,7 @@ Developed by [Shuntian Zheng](https://zhengshuntian.github.io/), University of W
 [![Tutorial](https://img.shields.io/badge/website-Tutorial-0A66C2)](https://dandongexpress.github.io/RadarHPE-Toolbox/)
 [![Paper](https://img.shields.io/badge/PULSE-arXiv%3A2605.13233-b31b1b)](https://arxiv.org/abs/2605.13233)
 [![Paper](https://img.shields.io/badge/Agile-arXiv%3A2603.08236-b31b1b)](https://arxiv.org/abs/2603.08236)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-models-ffb000)](https://huggingface.co/shuntian-zheng)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue)](pyproject.toml)
 [![CI](https://github.com/DandongExpress/RadarHPE-Toolbox/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
@@ -88,7 +89,7 @@ python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf agile_h
 | `agile_hpe` | [Agile mmWave HPE](https://github.com/DandongExpress/Agile-MmWave-Hpe), fixed physics-guided front end and a small regressor ([ICME 2026](https://arxiv.org/abs/2603.08236)) | released |
 | `simple_cnn` | a small network to start from | train it in a few minutes |
 
-Details: [docs/ModelCard.md](docs/ModelCard.md). Not in the toolbox yet: [PPPR](https://github.com/DandongExpress/PPPR) ([IMWUT / UbiComp 2026](https://arxiv.org/abs/2512.23054)).
+The weights are also on Hugging Face: [PULSE](https://huggingface.co/shuntian-zheng/PULSE-mmWave-HPE), [Agile](https://huggingface.co/shuntian-zheng/Agile-mmWave-HPE). Details: [docs/ModelCard.md](docs/ModelCard.md). Not in the toolbox yet: [PPPR](https://github.com/DandongExpress/PPPR) ([IMWUT / UbiComp 2026](https://arxiv.org/abs/2512.23054)).
 
 ## Datasets
 
