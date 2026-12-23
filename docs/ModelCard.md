@@ -1,34 +1,76 @@
-# Model Card
+# Models
 
-Every model registered with `radarhpe.MODEL_REGISTRY` is documented here. Use
-`radarhpe.list_models()` to see the live list, and
-`radarhpe.create_model(name).model_info()` for the same metadata from Python.
+`radarhpe.list_models()` prints the names.
 
-| Name | Paper | Datasets | Metrics | Notes |
-|---|---|---|---|---|
-| `pulse_1f` | Zheng et al., *Doppler Prompting for Stable mmWave-based Human Pose Estimation*, ICML 2026 ([arXiv:2605.13233](https://arxiv.org/abs/2605.13233)) | HuPR, XRF55, mmRadPose | MPJPE, PA-MPJPE, MPJVE, AKV | Single-frame. 12M params, ~5.1 ms/frame, 75 MFLOPs. Plug-in replacement for the front-end fusion of mmDiff / milliMamba. |
-| `pulse_kf` | same as above | HuPR, XRF55, mmRadPose | MPJPE, PA-MPJPE, MPJVE, AKV | Multi-frame (K=9 default), confidence-weighted Doppler aggregation across the window. Best accuracy of the two PULSE variants. |
-| `agile_hpe` | Zheng et al., *Why Learn What Physics Already Knows? Realizing Agile mmWave-based Human Pose Estimation via Physics-Guided Preprocessing*, ICME 2026 ([arXiv:2603.08236](https://arxiv.org/abs/2603.08236)) | HuPR | MAJPE, PA-MAJPE | Deterministic (parameter-free) SSP/MCP/HMSF front-end + lightweight PRN regressor. 5.1M trainable params, 55.7–88.9% smaller than baselines, 18.2 FPS / 7.3 MB peak memory on Raspberry Pi 5. Five runtime profiles: `ultra_light`, `light`, `balanced`, `high_precision`, `ultra_precision`. |
-| `pppr` | Zheng et al., *Person Parametric Physics-informed Representation for mmWave-based Human Pose Estimation*, ACM IMWUT/UbiComp 2026 ([arXiv:2512.23054](https://arxiv.org/abs/2512.23054)) | MMVR, HuPR, XRF55 | MPJPE, PA-MPJPE | Models each joint as a Gaussian primitive (kinematic + electromagnetic parameters) optimised by the differentiable MHP pipeline. Supports 5 backbones (`RETR`, `HuprModel`, `mmDiff`, `PoseformerV2`, `MLP`) × 5 input representations (`heatmap`, `pc`, `pppr`, `pppr_heatmap`, `pppr_pc`). |
+| Name | Input | Parameters | Weights |
+|---|---|---|---|
+| [`pulse_1f`](#pulse) | current frame | 12.4 M | released, 3 seeds |
+| [`pulse_kf`](#pulse) | last 9 frames | 12.4 M | released, 3 seeds |
+| [`simple_cnn`](#simple_cnn) | current frame | 2.2 M | train it yourself in a few minutes |
 
-## Integration status
+All models take `[batch, 64 range, 64 angle, 16 Doppler]` (with a window axis after `batch` if they use several frames) and return `[batch, 26, 3]`, joints in mm relative to the hips.
 
-The architectures above are registered and importable today, but the actual
-tensor-level forward passes are **structural stubs** — see the
-`TODO(integration)` docstring at the top of each `radarhpe/archs/*_arch.py`
-file for exactly which file(s) to copy over from the original per-paper
-repositories. This keeps the public API (`radarhpe.create_model(...)`,
-config schema, checkpoint naming) stable while the real implementations are
-migrated in incrementally, one architecture at a time, each verified against
-its original repo's reported numbers before being marked "integrated" below.
+---
 
-| Model | Integrated? |
+## PULSE
+
+*Doppler Prompting for Stable mmWave-based Human Pose Estimation*, ICML 2026 · [Paper](https://arxiv.org/abs/2605.13233) · [Code](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation)
+
+Doppler velocities tell how something moves, but not whether it is a person. PULSE uses them as a *prompt*: a gate gives every Doppler cue a confidence, and each part of the scene only looks at cues in its neighbourhood. A small temporal stabiliser then uses the previous output to give smooth movement.
+
+```python
+import radarhpe
+
+model = radarhpe.create_model('pulse_1f', pretrained=True)
+model = radarhpe.create_model('pulse_1f', pretrained='mmradpose_seed1')   # another training with a different seed
+```
+
+| `pretrained=` | File in the PULSE repository |
 |---|---|
-| `pulse_1f` / `pulse_kf` | ☐ not yet — pending copy from PULSE repo |
-| `agile_hpe` | ☐ not yet — pending copy from Agile-MmWave-Hpe repo |
-| `pppr` | ☐ not yet — pending copy from PPPR repo |
+| `True` or `'mmradpose_seed0'` | `PULSE-1F-stab-…_seed0.pt`, `PULSE-KF9-stab-…_seed0.pt` |
+| `'mmradpose_seed1'` | `…_seed1.pt` |
+| `'mmradpose_seed2'` | `…_seed2.pt` |
 
-## Adding a new model
+The weights were trained on mmRadPose; participants 1, 2, 3 and 12 were not used for training. The files are downloaded from the PULSE repository to `~/.cache/radarhpe` (or the folder in the environment variable `RADARHPE_CACHE_DIR`) and compared with a checksum.
 
-See [Instruction.md](Instruction.md) for the plugin-authoring guide (new
-`*_arch.py` files are auto-discovered — no other file needs to change).
+**A whole recording:** `model.predict_sequence(rad)` with `rad` of the shape `[T, 64, 64, 16]`.
+
+**Frame by frame, as in a live system:**
+
+```python
+import torch
+import radarhpe
+
+sample = radarhpe.load_sample()
+model = radarhpe.create_model('pulse_1f', pretrained=True)
+previous = None                                  # start of a recording
+with torch.no_grad():
+    for i in range(60):
+        rad = sample[i]['rad'][None]             # [1, 64, 64, 16]
+        previous = model(rad, previous)          # [1, 26, 3]
+```
+
+**Training and ablations:** use the [PULSE repository](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation), which contains the training of both stages. Its checkpoints can be loaded here with `pretrained='path/to/file.pt'`. The results of the paper are listed there, too.
+
+---
+
+## simple_cnn
+
+Three convolutions and two linear layers, as a start for your own work. It has no paper. Training: [step 6 of the tutorial](Tutorials.md#step-6-train-your-first-network).
+
+---
+
+## Related work by the same authors
+
+These models are not in the toolbox yet. `create_model` tells you where to find them.
+
+| Name | Paper | Code |
+|---|---|---|
+| `agile_hpe` | *Why Learn What Physics Already Knows? Realizing Agile mmWave-based Human Pose Estimation via Physics-Guided Preprocessing*, ICME 2026 ([arXiv](https://arxiv.org/abs/2603.08236)) | [Agile-MmWave-Hpe](https://github.com/DandongExpress/Agile-MmWave-Hpe) |
+| `pppr` | *Person Parametric Physics-informed Representation for mmWave-based Human Pose Estimation*, ACM IMWUT / UbiComp 2026 ([arXiv](https://arxiv.org/abs/2512.23054)) | [PPPR](https://github.com/DandongExpress/PPPR) |
+
+---
+
+## Add your model
+
+See [step 7 of the tutorial](Tutorials.md#step-7-write-your-own-model) and [Instruction.md](Instruction.md).

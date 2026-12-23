@@ -1,60 +1,28 @@
-"""Tests for the registry mechanism itself (no torch model weights or
-datasets required) — validates that all shipped archs/datasets/metrics are
-discoverable, since this is the toolbox's core contract.
-"""
+"""The public functions of the package and the registry behind them."""
+import pytest
+
 import radarhpe
+from radarhpe.utils.registry import Registry
 
 
-def _assert_public_api():
-    """Fail with a clear message if radarhpe/__init__.py was not packaged."""
-    missing = [
-        name for name in (
-            'list_models', 'list_datasets', 'list_metrics',
-            'create_model', 'create_dataset', 'create_metric',
-        )
-        if not hasattr(radarhpe, name)
-    ]
-    assert not missing, (
-        f"radarhpe is missing public API {missing}. "
-        f"Loaded from {getattr(radarhpe, '__file__', None)!r}. "
-        "Ensure radarhpe/__init__.py (and radarhpe/version.py) are committed "
-        "and that `pip install -e .` was run from the repository root."
-    )
+def test_everything_listed_can_be_created():
+    for name in radarhpe.list_models():
+        radarhpe.create_model(name)
+    for name in radarhpe.list_metrics():
+        assert callable(radarhpe.create_metric(name))
+    assert {'pulse_1f', 'pulse_kf', 'simple_cnn'} <= set(radarhpe.list_models())
+    assert {'hupr', 'xrf55', 'mmradpose', 'mmvr'} <= set(radarhpe.list_datasets())
 
 
-def test_models_are_registered():
-    _assert_public_api()
-    models = radarhpe.list_models()
-    for expected in ('pulse_1f', 'pulse_kf', 'agile_hpe', 'pppr'):
-        assert expected in models, f'{expected} missing from registered models: {models}'
-
-
-def test_datasets_are_registered():
-    _assert_public_api()
-    datasets = radarhpe.list_datasets()
-    for expected in ('hupr', 'xrf55', 'mmradpose', 'mmvr'):
-        assert expected in datasets, f'{expected} missing from registered datasets: {datasets}'
-
-
-def test_metrics_are_registered():
-    _assert_public_api()
-    metrics = radarhpe.list_metrics()
-    for expected in ('mpjpe', 'pa_mpjpe', 'mpjve', 'akv'):
-        assert expected in metrics, f'{expected} missing from registered metrics: {metrics}'
-
-
-def test_unknown_model_raises_key_error():
-    import pytest
-    _assert_public_api()
-    with pytest.raises(KeyError):
+def test_models_that_are_not_ready_point_to_their_repository():
+    with pytest.raises(KeyError, match='github.com/DandongExpress/PPPR'):
+        radarhpe.create_model('pppr')
+    with pytest.raises(KeyError, match='Available options'):
         radarhpe.create_model('this_model_does_not_exist')
 
 
 def test_registry_rejects_duplicate_names():
-    import pytest
-    from radarhpe.utils.registry import Registry
-
-    reg = Registry('test')
-    reg.register(object(), name='dup')
+    registry = Registry('test')
+    registry.register(object(), name='twice')
     with pytest.raises(KeyError):
-        reg.register(object(), name='dup')
+        registry.register(object(), name='twice')

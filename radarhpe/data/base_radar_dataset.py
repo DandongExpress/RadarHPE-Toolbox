@@ -1,10 +1,6 @@
-"""Common dataset interface unifying the on-disk layouts used across the
-three source papers (HuPR, XRF55, mmRadPose, MMVR).
+"""Generic dataset for radar tensors with 3D joints, for data that you have converted yourself.
 
-See docs/Dataset_Preparation.md for full download instructions and dataset
-licenses. This module intentionally contains real, runnable code (unlike the
-``archs`` stubs) since the on-disk layouts are fully documented in the
-original repositories and do not depend on any proprietary model internals.
+The layouts are described in docs/Dataset_Preparation.md.
 """
 from pathlib import Path
 from typing import Callable, ClassVar, Optional
@@ -15,28 +11,23 @@ from torch.utils.data import Dataset
 
 
 class BaseRadarPoseDataset(Dataset):
-    """Loads paired (RAD or heatmap, 3D joints) samples from one of three
-    on-disk layouts, auto-detected unless ``layout`` is given explicitly:
+    """Pairs of a RAD tensor and 3D joints in one of three layouts::
 
-    1. **Packed npz** (Agile-MmWave-Hpe / PPPR style)::
+        <root>/<split>.npz                  # 'rad' (or 'heatmap') [N, ...] and 'joints' [N, J, 3]
 
-        <root>/<split>.npz   # keys: 'rad' or 'heatmap' [N, ...], 'joints' [N, J, 3], optional 'doppler'
+        <root>/<split>/seq_0000/rad.npy     # [T, R, A, D]
+        <root>/<split>/seq_0000/pose.npy    # [T, J, 3]
 
-    2. **Paired-sequence** (PULSE style)::
+        <root>/<split>/rad/*.npy            # [R, A, D]
+        <root>/<split>/pose/*.npy           # [J, 3], same file names
 
-        <root>/<split>/seq_0000/rad.npy    # [T, R, A, D]
-        <root>/<split>/seq_0000/pose.npy   # [T, J, 3]  (mm, pelvis-centred)
-
-    3. **Per-frame** (PULSE style, alternative)::
-
-        <root>/<split>/rad/*.npy    # [R, A, D]
-        <root>/<split>/pose/*.npy   # [J, 3]  (matching filenames)
+    Joints are in mm, relative to the pelvis. Complex tensors are converted to their magnitude.
 
     Args:
-        root: dataset root directory (see docs/Dataset_Preparation.md).
-        split: one of 'train', 'val', 'test' (dataset-dependent).
-        layout: 'auto' (default), 'npz', 'paired', or 'per_frame'.
-        transform: optional callable applied to the ``{'rad': ..., 'pose': ...}`` sample dict.
+        root: folder of the dataset.
+        split: 'train', 'val' or 'test'.
+        layout: 'auto' (default), 'npz', 'paired' or 'per_frame'.
+        transform: optional function applied to every ``{'rad': ..., 'pose': ...}`` sample.
     """
 
     dataset_name: ClassVar[str] = 'base'
@@ -65,11 +56,10 @@ class BaseRadarPoseDataset(Dataset):
             'See docs/Dataset_Preparation.md for the expected directory structure.'
         )
 
-    @staticmethod
-    def _index_npz(npz_file: Path):
-        with np.load(npz_file, allow_pickle=True) as data:
-            n = len(data['joints'])
-        return [{'source': 'npz', 'file': npz_file, 'index': i} for i in range(n)]
+    def _index_npz(self, npz_file: Path):
+        with np.load(npz_file) as data:  # read once; opening the file for every sample would be very slow
+            self._rad, self._joints = data['rad' if 'rad' in data else 'heatmap'], data['joints']
+        return [{'source': 'npz', 'index': i} for i in range(len(self._joints))]
 
     @staticmethod
     def _index_paired(split_dir: Path):
@@ -97,10 +87,7 @@ class BaseRadarPoseDataset(Dataset):
         item = self.samples[idx]
 
         if item['source'] == 'npz':
-            with np.load(item['file'], allow_pickle=True) as data:
-                key = 'rad' if 'rad' in data else 'heatmap'
-                rad = data[key][item['index']]
-                pose = data['joints'][item['index']]
+            rad, pose = self._rad[item['index']], self._joints[item['index']]
         elif item['source'] == 'paired':
             rad = np.load(item['seq_dir'] / 'rad.npy', mmap_mode='r')[item['frame']]
             pose = np.load(item['seq_dir'] / 'pose.npy', mmap_mode='r')[item['frame']]
@@ -108,6 +95,8 @@ class BaseRadarPoseDataset(Dataset):
             rad = np.load(item['rad'])
             pose = np.load(item['pose'])
 
+        if np.iscomplexobj(rad):
+            rad = np.abs(rad)
         sample = {
             'rad': torch.from_numpy(np.array(rad, copy=True)).float(),
             'pose': torch.from_numpy(np.array(pose, copy=True)).float(),

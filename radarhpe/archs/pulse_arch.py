@@ -1,142 +1,69 @@
-"""PULSE — Doppler Prompting for Stable mmWave-based Human Pose Estimation.
+"""PULSE: Doppler Prompting for Stable mmWave-based Human Pose Estimation (ICML 2026, arXiv:2605.13233).
 
-Original repository:
-    https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation
-Paper:
-    Zheng, S., Li, J., Lu, X., He, S., & Guan, Y. (2026). Doppler Prompting for
-    Stable mmWave-based Human Pose Estimation. ICML 2026. arXiv:2605.13233.
-License of the original repository: MIT.
-
-TODO(integration): this file only reproduces the *public constructor
-signature and module boundaries* documented in the original README so that
-``radarhpe.create_model('pulse_1f')`` / ``radarhpe.create_model('pulse_kf')``
-resolve to the right place. To make the models actually runnable, copy the
-real implementations over:
-
-    original repo file      -> this package
-    ------------------------   ----------------------------------------
-    pulse/tokenizer.py       -> radarhpe/archs/pulse/tokenizer.py
-    pulse/prompting.py       -> radarhpe/archs/pulse/prompting.py
-    pulse/model.py            -> radarhpe/archs/pulse/model.py
-    pulse/multiframe.py       -> radarhpe/archs/pulse/multiframe.py
-
-and replace the ``NotImplementedError`` bodies below with calls into those
-modules. Keep the original MIT license header in each copied file.
+The network in ``radarhpe/archs/pulse/`` and the released weights come from the PULSE repository:
+https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation
+This file adapts it to the interface of the toolbox. To train PULSE itself, use that repository.
 """
-from typing import Tuple
-
 import torch
-import torch.nn as nn
 
 from radarhpe.archs.base_model import BaseRadarHPEModel
+from radarhpe.archs.pulse import PULSE, PULSEConfig
 from radarhpe.utils.registry import MODEL_REGISTRY
-
-_SUPPORTED_DATASETS = ('HuPR', 'XRF55', 'mmRadPose')
-
-
-class PULSEPrompting(nn.Module):
-    """Confidence-gated, locality-restricted Doppler-to-spatial cross-attention.
-
-    Reconceives the Doppler signature as a screened *motion prompt* rather
-    than a symmetric feature channel: a learnable gate scores each Doppler
-    token for motion relevance, and spatial tokens only attend to Doppler
-    tokens within a local neighbourhood window.
-
-    Args:
-        range_bins: number of range bins in the input RAD tensor.
-        angle_bins: number of angle bins in the input RAD tensor.
-        doppler_bins: number of Doppler bins in the input RAD tensor.
-        patch_size: spatial tokenization patch size ``(P_r, P_a)``.
-        embed_dim: shared token embedding dimension.
-        neighborhood: side length of the local cross-attention window
-            (default ``3`` -> a 3x3 patch neighbourhood).
-        beta: gate strength / temperature.
-    """
-
-    def __init__(
-        self,
-        range_bins: int = 64,
-        angle_bins: int = 64,
-        doppler_bins: int = 16,
-        patch_size: Tuple[int, int] = (4, 4),
-        embed_dim: int = 32,
-        neighborhood: int = 3,
-        beta: float = 1.0,
-    ):
-        super().__init__()
-        self.range_bins = range_bins
-        self.angle_bins = angle_bins
-        self.doppler_bins = doppler_bins
-        self.patch_size = patch_size
-        self.embed_dim = embed_dim
-        self.neighborhood = neighborhood
-        self.beta = beta
-        raise NotImplementedError(
-            'PULSEPrompting is a structural stub. Paste the real tokenizer.py + '
-            'prompting.py implementation from the original PULSE repository here '
-            '(see the TODO(integration) note at the top of this file).'
-        )
-
-    def forward(self, rad_tensor: torch.Tensor) -> torch.Tensor:
-        """Args: rad_tensor ``[B, R, A, D]`` (single frame) or ``[B, K, R, A, D]``
-        (multi-frame window). Returns confidence-gated spatial tokens ready
-        for a transformer pose backbone."""
-        raise NotImplementedError
 
 
 @MODEL_REGISTRY.register(name='pulse_1f')
 class PULSESingleFrame(BaseRadarHPEModel):
-    """Single-frame PULSE: dual-domain tokenization + confidence-gated
-    cross-attention + transformer pose head. 12M parameters, ~5.1 ms/frame."""
+    """PULSE on the current frame.
 
-    paper = 'Zheng et al., ICML 2026 (arXiv:2605.13233)'
-    datasets = _SUPPORTED_DATASETS
-    input_type = 'rad_single_frame'
+    The released weights include a temporal stabiliser, a small second stage that sees the previous output. It is used
+    by ``predict_sequence``, and by ``forward`` when ``previous`` is given.
+
+    Args:
+        stabilizer: include the second stage (needed for the released weights).
+        **options: other settings of :class:`radarhpe.archs.pulse.PULSEConfig`, e.g. ``gate=False`` for an ablation.
+    """
+
+    paper = 'Zheng et al., Doppler Prompting for Stable mmWave-based Human Pose Estimation, ICML 2026'
+    datasets = ('mmRadPose',)
     metrics = ('MPJPE', 'PA-MPJPE', 'MPJVE', 'AKV')
+    num_joints = 26
 
-    def __init__(
-        self,
-        range_bins: int = 64,
-        angle_bins: int = 64,
-        doppler_bins: int = 16,
-        patch_size: Tuple[int, int] = (4, 4),
-        embed_dim: int = 32,
-        neighborhood: int = 3,
-        beta: float = 1.0,
-        transformer_depth: int = 4,
-        attention_heads: int = 4,
-        num_joints: int = 17,
-    ):
+    def __init__(self, stabilizer: bool = True, **options):
         super().__init__()
-        self.num_joints = num_joints
-        self.prompting = PULSEPrompting(
-            range_bins=range_bins,
-            angle_bins=angle_bins,
-            doppler_bins=doppler_bins,
-            patch_size=patch_size,
-            embed_dim=embed_dim,
-            neighborhood=neighborhood,
-            beta=beta,
-        )
-        # TODO(integration): attach the stacked transformer encoder + MLP pose
-        # head from pulse/model.py (PULSE class) here.
+        self.net = PULSE(PULSEConfig(k_frames=self.k_frames, stabilizer=stabilizer, **options))
 
-    def forward(self, rad_tensor: torch.Tensor) -> torch.Tensor:
-        raise NotImplementedError(
-            'Paste the pulse/model.py forward pass (spatial tokens -> '
-            'transformer -> MLP -> [B, J, 3] joints) here.'
-        )
+    def _network_input(self, rad):
+        """``[B, (K,) range, angle, Doppler]`` -> ``[B, K, Doppler, range, azimuth, elevation]``."""
+        rad = rad if rad.dim() == 5 else rad.unsqueeze(1)
+        if rad.shape[1] != self.k_frames:
+            raise ValueError(f'expected windows of {self.k_frames} frames, got {rad.shape[1]}')
+        return rad.unflatten(3, (8, 8)).permute(0, 1, 5, 2, 3, 4)
+
+    def forward(self, rad, previous=None):
+        """``previous``: output for the previous frame ``[B, 26, 3]``, None at the start of a recording."""
+        return self.net(self._network_input(rad), previous)
+
+    @torch.no_grad()
+    def predict_sequence(self, rad, batch_size=64):
+        if self.net.stab is None:
+            return super().predict_sequence(rad, batch_size)
+        self.eval()
+        outputs = [self.net.frame(self._network_input(w)) for w in self.windows(rad, batch_size)]
+        pose, hidden = (torch.cat(parts) for parts in zip(*outputs))
+        return self.net.stab(pose[:, None], hidden[:, None])[:, 0]
+
+    def load_checkpoint(self, checkpoint):
+        """Accept the files of the PULSE repository as well as checkpoints of this toolbox."""
+        if 'model_cfg' not in checkpoint:
+            return super().load_checkpoint(checkpoint)
+        self.net = PULSE(PULSEConfig(**checkpoint['model_cfg']))
+        if self.net.cfg.k_frames != self.k_frames:
+            raise ValueError(f'the checkpoint has windows of {self.net.cfg.k_frames} frames, not {self.k_frames}')
+        self.net.load_state_dict(checkpoint['model'])
 
 
 @MODEL_REGISTRY.register(name='pulse_kf')
 class PULSEMultiFrame(PULSESingleFrame):
-    """Multi-frame PULSE (K=9 by default): replaces single-frame Doppler
-    tokens with confidence-weighted aggregates over a short window,
-    see pulse/multiframe.py."""
+    """PULSE on a window of the last 9 frames, with Doppler tokens averaged over time by their confidence."""
 
-    input_type = 'rad_multi_frame'
-
-    def __init__(self, window_size: int = 9, **kwargs):
-        super().__init__(**kwargs)
-        self.window_size = window_size
-        # TODO(integration): paste pulse/multiframe.py's aggregation module.
+    k_frames = 9

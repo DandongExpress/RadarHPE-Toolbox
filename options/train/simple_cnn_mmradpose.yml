@@ -1,0 +1,16 @@
+# A small network on mmRadPose, as a first training. Copy this file for your own model.
+dataset:
+  name: mmradpose
+  root: data/mmradpose_prepared
+
+model:
+  name: simple_cnn
+  options: {width: 32, dropout: 0.3}
+
+train:
+  epochs: 10
+  batch_size: 64
+  lr: 1.0e-3
+  weight_decay: 0.01
+  workers: 4
+  seed: 0

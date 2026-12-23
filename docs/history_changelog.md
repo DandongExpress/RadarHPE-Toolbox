@@ -1,39 +1,34 @@
 # Changelog
 
-All notable changes to RadarHPE-Toolbox are documented in this file.
+## 0.2.0
 
-## [Unreleased]
+**PULSE is integrated**
 
-### Added
+- `pulse_1f` and `pulse_kf` are the real networks of the [PULSE repository](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) with its released weights (`pretrained=True`).
+- mmRadPose: preparation script, split by person, windows of several frames, and a sample of 120 real frames in `samples/mmradpose`.
+- `radarhpe.predict` and `radarhpe.evaluate`; `eval.py` compares several models in one table.
 
-- **mmWave fundamentals track** for newcomers:
-  - Package `radarhpe.basics` — FMCW physics helpers, HuPR heatmap I/O
-    (RA / RD / RAD converters), CA-CFAR & OS-CFAR, heatmap→point-cloud,
-    matplotlib visualisers, and synthetic demo cubes (no dataset download).
-  - Docs: `docs/MmWave_Fundamentals.md` (TI Radar Academy + HuPR primer).
-  - Examples: `examples/demo_heatmap.py`, `examples/demo_cfar_pointcloud.py`.
-  - Tests: `tests/test_basics.py`.
-- Initial project scaffold: registry-based architecture (`MODEL_REGISTRY`,
-  `DATASET_REGISTRY`, `METRIC_REGISTRY`, `BACKBONE_REGISTRY`), unified
-  dataset loaders for HuPR / XRF55 / mmRadPose / MMVR, pose metrics
-  (MPJPE, PA-MPJPE, MPJVE), and CLI entry points (`train.py`, `eval.py`,
-  `radarhpe.inference`).
-- Structural (not-yet-runnable) arch wrappers for `pulse_1f` / `pulse_kf`
-  (PULSE, ICML 2026), `agile_hpe` (Agile-MmWave-Hpe, ICME 2026), and `pppr`
-  (PPPR, ACM IMWUT/UbiComp 2026), each with `TODO(integration)` markers
-  pointing at the exact files to port from the original single-paper
-  repositories.
-- Example training/eval configs under `options/` for all three models.
-- Docs: `ModelCard.md`, `Dataset_Preparation.md`, `Instruction.md` (this
-  contribution guide).
+**Tutorial**
 
-### Planned
+- [Step-by-step tutorial](Tutorials.md) from the raw radar signal to your own model, and a notebook for Colab.
+- The complete signal processing in `radarhpe.basics`: range FFT, removal of static objects, Doppler FFT, beamforming, 3D point clouds, and simulated targets to check it.
+- The demos use real data by default. New: `examples/demo_pose.py`.
+- `simple_cnn`, a small network to start from, and a simpler `train.py`.
 
-- Port the real forward passes for `pulse_1f` / `pulse_kf`, `agile_hpe`, and
-  `pppr` from their original repositories (see `docs/ModelCard.md`
-  "Integration status").
-- Upload pretrained checkpoints to the Hugging Face Hub and fill in
-  `radarhpe/default_model_configs.yml`.
-- Verify and implement the `AKV` metric definition (see
-  `radarhpe/metrics/pose_metrics.py`).
-- Publish to PyPI as `radarhpe`.
+**Corrections**
+
+- CFAR works on power instead of magnitude, so the false-alarm rate is the one that was asked for. OS-CFAR accepts `pfa`.
+- `pa_mpjpe` uses a rigid alignment, as in the PULSE paper; the former behaviour is `scale=True`.
+- `akv` is implemented.
+- Bin `k` of a range FFT is at `k` times the range resolution (was half a bin further away).
+- mmRadPose was recorded with an IWR6843AOP radar and has 26 joints; the documentation said otherwise.
+
+**Removed**
+
+- The placeholders `agile_hpe` and `pppr`, which could not be run, and their configurations. `create_model` now names the repositories of these papers.
+- The options `--config` of `eval.py` and `--ckpt` of `radarhpe.inference`; use `--models NAME=FILE` and `--weights`.
+
+## 0.1.0
+
+- First version: registries for models, datasets and metrics, dataset loaders, MPJPE, PA-MPJPE and MPJVE.
+- `radarhpe.basics` with radar formulas, HuPR heatmaps, CFAR, point clouds and plots.

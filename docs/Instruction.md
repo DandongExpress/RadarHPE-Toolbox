@@ -1,81 +1,69 @@
-# Contribution & Plugin-Authoring Guide
+# Add your own model, dataset or metric
 
-RadarHPE-Toolbox uses a registry pattern (see `radarhpe/utils/registry.py`)
-so that new models, datasets, and metrics can be added without touching any
-central dispatch code. This mirrors the pattern used by BasicSR / IQA-PyTorch.
+The toolbox finds new parts by itself: put a file into the right folder and give the class or function a name with `register`. No other file has to be changed.
 
-## Adding a new model architecture
+## A model
 
-1. Create `radarhpe/archs/my_model_arch.py`.
-2. Subclass `radarhpe.archs.base_model.BaseRadarHPEModel` and implement
-   `forward(self, x) -> torch.Tensor` returning `[B, J, 3]` joints.
-3. Decorate the class with `@MODEL_REGISTRY.register(name='my_model')`.
-4. Set the class-level metadata (`paper`, `datasets`, `input_type`, `metrics`)
-   so it shows up correctly in `docs/ModelCard.md` and the CLI.
-5. Add an entry to `radarhpe/default_model_configs.yml` for documentation
-   purposes (optional but recommended).
+1. Create `radarhpe/archs/<name>_arch.py`.
+2. Derive a class from `BaseRadarHPEModel` and write `forward`. A complete example is in [step 7 of the tutorial](Tutorials.md#step-7-write-your-own-model).
 
-No other file needs to change — `radarhpe/archs/__init__.py` auto-imports
-every `*_arch.py` file in the folder, which triggers registration.
+| Class attribute | Meaning | Default |
+|---|---|---|
+| `num_joints` | number of output joints | 17 |
+| `k_frames` | number of frames in the input window | 1 |
+| `paper`, `datasets`, `metrics` | information for `model_info()` | |
+
+These methods work without further code and can be replaced:
+
+| Method | What it does |
+|---|---|
+| `predict_sequence(rad)` | poses for a whole recording; replace it if your model uses its previous output |
+| `load_checkpoint(checkpoint)` | loads a dictionary from `torch.load` |
+| `set_pose_stats(mean, std)` | optional; `train.py` calls it with the mean and standard deviation of the training poses |
+
+To publish weights, add an entry with address and SHA-256 to `radarhpe/default_model_configs.yml`. Then `create_model('<name>', pretrained=True)` downloads them.
+
+## A dataset
+
+Create `radarhpe/data/<name>_dataset.py`. For files in one of the [standard layouts](Dataset_Preparation.md#layouts-for-your-own-data) this is enough:
 
 ```python
-import torch
-from radarhpe.archs.base_model import BaseRadarHPEModel
-from radarhpe.utils.registry import MODEL_REGISTRY
+from radarhpe.data.base_radar_dataset import BaseRadarPoseDataset
+from radarhpe.utils.registry import DATASET_REGISTRY
 
 
-@MODEL_REGISTRY.register(name='my_model')
-class MyModel(BaseRadarHPEModel):
-    paper = 'Your Name et al., Venue Year'
-    datasets = ('HuPR',)
-    input_type = 'rad_single_frame'
-    metrics = ('MPJPE', 'PA-MPJPE')
-
-    def __init__(self, num_joints: int = 17):
-        super().__init__()
-        self.num_joints = num_joints
-        self.net = torch.nn.Linear(64 * 64 * 16, num_joints * 3)
-
-    def forward(self, x):
-        b = x.shape[0]
-        return self.net(x.reshape(b, -1)).reshape(b, self.num_joints, 3)
+@DATASET_REGISTRY.register(name='my_dataset')
+class MyDataset(BaseRadarPoseDataset):
+    dataset_name = 'My dataset'
 ```
 
-## Adding a new dataset
+Otherwise write a normal PyTorch dataset with the arguments `root` and `split` whose items are dictionaries with `rad` and `pose`. Two optional additions:
 
-Same pattern in `radarhpe/data/my_dataset.py`: subclass
-`BaseRadarPoseDataset`, set `dataset_name`, and decorate with
-`@DATASET_REGISTRY.register(name='my_dataset')`. Override `_index_samples`
-only if none of the three built-in layouts (npz / paired / per-frame) fit
-your data.
+- `recording_of(positions)` returns the number of the recording for every position, so that velocities are never computed across two recordings.
+- `load(positions, k_frames)` and `to_rad(radar)` load whole batches and finish the processing on the GPU. `MMRadPoseDataset` shows how.
 
-## Adding a new metric
+## A metric
 
-Add a function to `radarhpe/metrics/pose_metrics.py` (or a new file under
-`radarhpe/metrics/`) decorated with `@METRIC_REGISTRY.register(name='my_metric')`.
-Metrics should accept `(pred, gt)` tensors and return a scalar `torch.Tensor`.
+Add a function to `radarhpe/metrics/pose_metrics.py`:
 
-## Third-party plugins (no fork required)
+```python
+@METRIC_REGISTRY.register(name='my_metric')
+def my_metric(pred, gt):
+    """pred and gt: [..., joints, 3] in mm."""
+    return (pred - gt).abs().mean()
+```
 
-External packages can register their own archs/datasets/metrics via Python
-entry points, without needing to fork this repository — see the
-`[project.entry-points."radarhpe.archs"]` section of `pyproject.toml`.
+It is then available as `radarhpe.create_metric('my_metric')`.
 
-## Pull request checklist
+## Before a pull request
 
-- [ ] New code follows the registry pattern above (no edits to central
-      dispatch code required).
-- [ ] Added/updated an entry in `docs/ModelCard.md` or
-      `docs/Dataset_Preparation.md` as appropriate.
-- [ ] Added a minimal test under `tests/` that does not require downloading
-      a full dataset (use small synthetic tensors).
-- [ ] `pytest tests/` passes locally.
-- [ ] Preserved original license headers when porting code from another
-      repository, and updated `NOTICE` if a new upstream license applies.
+```bash
+pip install -e ".[dev]"
+flake8 radarhpe
+pytest
+```
 
-## Code style
-
-- Format with `black` and `isort` (see `dev` extras in `pyproject.toml`).
-- Lint with `flake8`.
-- Keep the public API (`radarhpe.create_model`, `create_dataset`,
-  `create_metric`, `list_models`, ...) stable; prefer additive changes.
+- Add a small test to `tests/` that needs no download of a dataset.
+- Describe the model in [ModelCard.md](ModelCard.md) or the dataset in [Dataset_Preparation.md](Dataset_Preparation.md).
+- If you copy code from another project, keep its licence header and add it to `NOTICE`.
+- For a larger change, please open an issue first.

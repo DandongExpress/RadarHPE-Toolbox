@@ -41,12 +41,31 @@ class RadarConfig:
     azimuth_fov_deg: float = 120.0
     elevation_fov_deg: float = 30.0
     max_range_m: float = 11.0
+    #: Velocity at the edge of the Doppler axis; None: the unambiguous velocity of the chirp sequence.
+    max_velocity_mps: Optional[float] = None
 
     def __post_init__(self):
         if self.wavelength_m is None:
             object.__setattr__(self, 'wavelength_m', C / self.start_freq_hz)
         if self.rx_spacing_m is None:
             object.__setattr__(self, 'rx_spacing_m', self.wavelength_m / 2.0)
+
+    @classmethod
+    def mmradpose(cls, num_range_bins: int = 48, num_doppler_bins: int = 48) -> 'RadarConfig':
+        """TI IWR6843AOP as used for mmRadPose (Table 3 of the dataset paper).
+
+        A frame has 64 samples x 128 chirps. The prepared data keep the first 48 range bins (7.1 m) and the 48 Doppler
+        bins around zero (up to 1.9 m/s), which contain the movement of the person.
+        """
+        bandwidth, frame_time = 1.02e9, 32e-3
+        velocity_resolution = C / 60e9 / (2 * frame_time)  # 0.078 m/s
+        return cls(
+            start_freq_hz=60e9, bandwidth_hz=bandwidth, chirp_duration_s=17e-6, chirp_period_s=frame_time / 128,
+            num_chirps=128, num_range_bins=num_range_bins, num_doppler_bins=num_doppler_bins,
+            num_azimuth_bins=61, num_elevation_bins=61, azimuth_fov_deg=120.0, elevation_fov_deg=120.0,
+            max_range_m=num_range_bins * C / (2 * bandwidth),
+            max_velocity_mps=num_doppler_bins / 2 * velocity_resolution,
+        )
 
     @property
     def slope_hz_per_s(self) -> float:
@@ -70,23 +89,22 @@ class RadarConfig:
         return self.wavelength_m / (2.0 * frame_time)
 
     def range_axis(self) -> np.ndarray:
-        """Physical range (m) for each range bin (near → far)."""
-        dr = self.max_range_m / self.num_range_bins
-        return (np.arange(self.num_range_bins, dtype=np.float64) + 0.5) * dr
+        """Range (m) of each FFT bin, near to far."""
+        return np.arange(self.num_range_bins, dtype=np.float64) * self.max_range_m / self.num_range_bins
 
     def doppler_axis(self) -> np.ndarray:
-        """Signed radial velocity (m/s) for each Doppler bin (neg → pos)."""
-        vmax = self.max_unambiguous_velocity_mps
+        """Radial velocity (m/s) of each Doppler bin; positive means away from the radar."""
+        vmax = self.max_velocity_mps or self.max_unambiguous_velocity_mps
         n = self.num_doppler_bins
         return np.linspace(-vmax, vmax, n, endpoint=False, dtype=np.float64)
 
     def azimuth_axis(self) -> np.ndarray:
-        """Azimuth angle (radians) for each angle bin (left → right)."""
+        """Azimuth (radians) of each angle bin; positive is to the left, seen from the radar."""
         half = np.deg2rad(self.azimuth_fov_deg / 2.0)
         return np.linspace(-half, half, self.num_azimuth_bins, dtype=np.float64)
 
     def elevation_axis(self) -> np.ndarray:
-        """Elevation angle (radians) for each elevation bin (down → up)."""
+        """Elevation (radians) of each bin; positive is up."""
         half = np.deg2rad(self.elevation_fov_deg / 2.0)
         return np.linspace(-half, half, self.num_elevation_bins, dtype=np.float64)
 

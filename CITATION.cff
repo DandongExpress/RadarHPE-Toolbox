@@ -1,9 +1,10 @@
 cff-version: 1.2.0
 message: >-
-  If you use RadarHPE-Toolbox, please cite the underlying papers
-  corresponding to the model(s) you use (see README "Model Zoo" and
-  docs/ModelCard.md), in addition to this software repository.
-title: "RadarHPE-Toolbox: A Unified mmWave Radar Human Pose Estimation Toolbox"
+  If you use the tutorial, the toolbox or PULSE, please cite the PULSE paper.
+  If you use another model, please cite its paper as well.
+version: 0.2.0
+title: "RadarHPE-Toolbox: mmWave Radar Human Pose Estimation, Step by Step"
+type: software
 authors:
   - family-names: Zheng
     given-names: Shuntian
@@ -11,11 +12,21 @@ authors:
 repository-code: "https://github.com/DandongExpress/RadarHPE-Toolbox"
 license: MIT
 preferred-citation:
-  type: generic
-  title: "RadarHPE-Toolbox"
+  type: article
+  title: "Doppler Prompting for Stable mmWave-based Human Pose Estimation"
   authors:
     - family-names: Zheng
       given-names: Shuntian
+    - family-names: Li
+      given-names: Jiaqi
+    - family-names: Lu
+      given-names: Xiaoman
+    - family-names: He
+      given-names: Shuai
+    - family-names: Guan
+      given-names: Yu
+  year: 2026
+  journal: "arXiv preprint arXiv:2605.13233"
 references:
   - type: article
     title: "Why Learn What Physics Already Knows? Realizing Agile mmWave-based Human Pose Estimation via Physics-Guided Preprocessing"
@@ -32,21 +43,6 @@ references:
         given-names: Yu
     year: 2026
     journal: "arXiv preprint arXiv:2603.08236"
-  - type: article
-    title: "Doppler Prompting for Stable mmWave-based Human Pose Estimation"
-    authors:
-      - family-names: Zheng
-        given-names: Shuntian
-      - family-names: Li
-        given-names: Jiaqi
-      - family-names: Lu
-        given-names: Xiaoman
-      - family-names: He
-        given-names: Shuai
-      - family-names: Guan
-        given-names: Yu
-    year: 2026
-    journal: "arXiv preprint arXiv:2605.13233"
   - type: article
     title: "Person Parametric Physics-informed Representation for mmWave-based Human Pose Estimation"
     authors:

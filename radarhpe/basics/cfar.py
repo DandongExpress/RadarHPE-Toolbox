@@ -12,8 +12,9 @@ from typing import Literal, Optional, Tuple
 
 import numpy as np
 from scipy.ndimage import uniform_filter
+from scipy.optimize import brentq
 
-CFARMode = Literal['ca', 'os', 'go', 'so']
+CFARMode = Literal['ca', 'os']
 
 
 @dataclass
@@ -49,7 +50,8 @@ def ca_cfar_2d(
     """Cell-Averaging CFAR on a 2-D power / magnitude map.
 
     Args:
-        power: ``(H, W)`` non-negative array (linear magnitude or power).
+        power: ``(H, W)`` power map, i.e. squared magnitude. The formula for ``pfa`` below holds for power, not for
+            magnitude.
         guard: half-size of the guard window ``(row, col)`` excluding CUT.
         train: half-size of the training window beyond the guard cells.
         pfa: design false-alarm probability used when ``threshold_scale`` is
@@ -88,17 +90,25 @@ def ca_cfar_2d(
     return CFARResult(detections=detections, threshold=threshold, noise=noise, peaks=peaks)
 
 
+def _os_scale(n_train: int, rank: int, pfa: float) -> float:
+    """Threshold factor α of OS-CFAR: solves Pfa = Π (N - i) / (N - i + α) for i = 0 … rank - 1."""
+    left = n_train - np.arange(rank)
+    return brentq(lambda alpha: np.log(left / (left + alpha)).sum() - np.log(pfa), 0.0, 1e6)
+
+
 def os_cfar_2d(
     power: np.ndarray,
     guard: Tuple[int, int] = (2, 2),
     train: Tuple[int, int] = (6, 6),
     rank: Optional[int] = None,
-    threshold_scale: float = 6.0,
+    pfa: float = 1e-4,
+    threshold_scale: Optional[float] = None,
 ) -> CFARResult:
     """Order-Statistic CFAR — more robust when multiple targets occupy the window.
 
     Uses the ``rank``-th ordered training cell as the noise estimate
-    (default: 75th percentile of the training cells).
+    (default: 75th percentile of the training cells). The threshold follows from
+    ``pfa`` unless ``threshold_scale`` is given.
     """
     x = np.asarray(power, dtype=np.float64)
     if x.ndim != 2:
@@ -114,17 +124,12 @@ def os_cfar_2d(
 
     # Pad so every CUT has a full neighbourhood.
     padded = np.pad(x, ((pr, pr), (pc, pc)), mode='edge')
-    h, w = x.shape
-    noise = np.empty_like(x)
-    train_idx = np.argwhere(kernel)
-
-    for i in range(h):
-        for j in range(w):
-            window = padded[i:i + kr, j:j + kc]
-            samples = window[train_idx[:, 0], train_idx[:, 1]]
-            noise[i, j] = np.partition(samples, rank - 1)[rank - 1]
+    samples = np.lib.stride_tricks.sliding_window_view(padded, (kr, kc))[:, :, kernel]
+    noise = np.partition(samples, rank - 1, axis=-1)[..., rank - 1]
 
     noise = np.maximum(noise, 1e-12)
+    if threshold_scale is None:
+        threshold_scale = _os_scale(n_train, rank, pfa)
     threshold = threshold_scale * noise
     detections = x > threshold
     peaks = np.argwhere(detections)
@@ -136,12 +141,8 @@ def cfar_2d(
     mode: CFARMode = 'ca',
     **kwargs,
 ) -> CFARResult:
-    """Dispatch to CA-CFAR or OS-CFAR.
-
-    ``mode='go'`` / ``'so'`` are accepted as aliases that currently fall back
-    to CA-CFAR (greatest/smallest-of variants can be added later).
-    """
-    if mode in ('ca', 'go', 'so'):
+    """CA-CFAR (``mode='ca'``) or OS-CFAR (``mode='os'``)."""
+    if mode == 'ca':
         return ca_cfar_2d(power, **kwargs)
     if mode == 'os':
         return os_cfar_2d(power, **kwargs)
@@ -152,6 +153,7 @@ def nms_peaks(peaks: np.ndarray, scores: np.ndarray, radius: int = 2, top_k: Opt
     """Greedy non-maximum suppression on integer ``(row, col)`` detections."""
     if len(peaks) == 0:
         return peaks
+    peaks = np.asarray(peaks)
     order = np.argsort(scores)[::-1]
     selected = []
     suppressed = np.zeros(len(peaks), dtype=bool)

@@ -139,16 +139,19 @@ def plot_pointcloud(
 
     if color_by == 'doppler' and np.isfinite(cloud.dopplers).any():
         c = cloud.dopplers
-        cbar_label = 'Doppler (m/s)'
+        limit = max(float(np.nanmax(np.abs(c))), 1e-6)
+        style = dict(cmap='coolwarm', vmin=-limit, vmax=limit)  # grey: not moving
+        cbar_label = 'Velocity (m/s), + away'
     else:
-        c = cloud.intensities
-        cbar_label = 'Intensity'
+        c = power_db(np.sqrt(cloud.intensities)) if color_by == 'power' else cloud.intensities
+        style = dict(cmap='viridis')
+        cbar_label = 'Power (dB)' if color_by == 'power' else 'Intensity'
 
     sc = ax.scatter(
         cloud.xyz[:, 0], cloud.xyz[:, 1], cloud.xyz[:, 2],
-        c=c, s=12, cmap='coolwarm', depthshade=True,
+        c=c, s=18, depthshade=False, **style,
     )
-    fig.colorbar(sc, ax=ax, fraction=0.046, pad=0.08, label=cbar_label)
+    fig.colorbar(sc, ax=ax, fraction=0.035, pad=0.16, label=cbar_label)
     ax.set_xlabel('X forward (m)')
     ax.set_ylabel('Y left (m)')
     ax.set_zlabel('Z up (m)')
@@ -159,6 +162,149 @@ def plot_pointcloud(
     if show:
         plt.show()
     return fig, ax
+
+
+def _to_radar_axes(pose: np.ndarray) -> np.ndarray:
+    """mmRadPose joints (room axes, mm) -> x away from the radar, y left, z up, in metres, as in the point clouds."""
+    pose = np.asarray(pose, dtype=np.float64) / 1000.0
+    return np.stack([pose[..., 1], -pose[..., 0], pose[..., 2]], axis=-1)
+
+
+def _style_pose_axes(ax, elev: float, azim: float):
+    ax.set_xlim(-1, 1)
+    ax.set_ylim(-1, 1)
+    ax.set_zlim(-1, 1)
+    ax.set_xticks((-1, 0, 1))
+    ax.set_yticks((-1, 0, 1))
+    ax.set_zticks((-1, -0.5, 0, 0.5, 1))
+    ax.set_box_aspect((1, 1, 1))
+    ax.set_xlabel('X away (m)')
+    ax.set_ylabel('Y left (m)')
+    ax.set_zlabel('Z up (m)')
+    ax.view_init(elev=elev, azim=azim)
+
+
+def plot_skeleton(
+    pose: np.ndarray,
+    bones=None,
+    ax=None,
+    color: str = '#2a78d6',
+    label: Optional[str] = None,
+    linestyle: str = '-',
+    elev: float = 12.0,
+    azim: float = -160.0,
+    title: Optional[str] = None,
+):
+    """Draw one pose ``[joints, 3]`` (mm, relative to the hips) from behind the radar. Default ``bones``: mmRadPose."""
+    plt = _require_matplotlib()
+    if bones is None:
+        from radarhpe.data.mmradpose_dataset import BONES as bones
+    if ax is None:
+        ax = plt.figure(figsize=(5, 5)).add_subplot(111, projection='3d')
+    xyz = _to_radar_axes(pose)
+    for i, (a, b) in enumerate(bones):
+        ax.plot(*xyz[[a, b]].T, color=color, lw=2, ls=linestyle, label=label if i == 0 else None)
+    ax.scatter(*xyz.T, color=color, s=8, depthshade=False)
+    _style_pose_axes(ax, elev, azim)
+    if title:
+        ax.set_title(title)
+    if label:
+        ax.legend(loc='upper left', fontsize=8)
+    return ax.figure, ax
+
+
+def animate_poses(
+    pred: np.ndarray,
+    true: Optional[np.ndarray] = None,
+    save_path: Optional[PathLike] = None,
+    fps: int = 15,
+    bones=None,
+    title: str = '',
+):
+    """Animation of poses ``[T, joints, 3]``; the true motion is drawn as a dashed grey skeleton.
+
+    Returns the Matplotlib animation, or writes a GIF if ``save_path`` is given.
+    """
+    plt = _require_matplotlib()
+    from matplotlib.animation import FuncAnimation, PillowWriter
+
+    fig = plt.figure(figsize=(4.5, 4.5))
+    ax = fig.add_subplot(111, projection='3d')
+
+    def draw(t):
+        ax.clear()
+        if true is not None:
+            plot_skeleton(true[t], bones, ax, color='#8a8984', label='motion capture', linestyle='--')
+        plot_skeleton(pred[t], bones, ax, label='predicted from radar')
+        ax.set_title(f'{title}  {t / fps:.1f} s', fontsize=10)
+
+    animation = FuncAnimation(fig, draw, frames=len(pred), interval=1000 / fps)
+    if save_path is None:
+        return animation
+    Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+    animation.save(str(save_path), writer=PillowWriter(fps=fps), dpi=80)
+    plt.close(fig)
+    return Path(save_path)
+
+
+def plot_radar_frame(
+    rd: np.ndarray,
+    cfg: RadarConfig,
+    cloud: Optional[PointCloud] = None,
+    pose: Optional[np.ndarray] = None,
+    cfar: Optional[np.ndarray] = None,
+    save_path: Optional[PathLike] = None,
+):
+    """One mmRadPose frame: range-velocity map, range-azimuth map, point cloud and true pose, both seen from the radar.
+
+    Args:
+        rd: complex ``[12, range, Doppler]``, e.g. ``dataset.range_doppler(i)``.
+        cloud: point cloud, e.g. from ``detect_points``.
+        pose: true pose ``[26, 3]`` in mm.
+        cfar: detected cells ``[N, 2]`` (range, Doppler) to mark, e.g. ``cloud.indices``.
+    """
+    plt = _require_matplotlib()
+    from radarhpe.basics.processing import beamform
+    cube = np.abs(beamform(rd, cfg)) ** 2
+    maps = (
+        (np.sqrt((np.abs(rd) ** 2).mean(0)), cfg.doppler_axis(), 'Velocity (m/s), + away', 'Range and velocity'),
+        (np.sqrt(cube.mean(axis=(0, 3)))[:, ::-1], -np.rad2deg(cfg.azimuth_axis())[::-1], 'Azimuth (deg), + right',
+         'Range and azimuth'),
+    )
+    fig, axes = plt.subplots(1, 4 if pose is not None else 3, figsize=(17 if pose is not None else 13, 3.8))
+    ranges = cfg.range_axis()
+    for ax, (image, x, label, title) in zip(axes, maps):
+        im = ax.imshow(power_db(image, -30), origin='lower', aspect='auto', cmap='viridis',
+                       extent=[x[0], x[-1], ranges[0], ranges[-1]])
+        fig.colorbar(im, ax=ax, label='Power (dB)')
+        ax.set_xlabel(label)
+        ax.set_ylabel('Range (m)')
+        ax.set_title(title)
+    if cfar is not None and len(cfar):
+        axes[0].scatter(cfg.doppler_axis()[cfar[:, 1]], ranges[cfar[:, 0]], s=14, facecolors='none', edgecolors='white',
+                        linewidths=0.8, label='CFAR detections')
+        axes[0].legend(loc='upper right', fontsize=8)
+    if cloud is not None:
+        limit = max(float(np.abs(cloud.dopplers).max()), 1e-6) if len(cloud.dopplers) else 1.0
+        points = axes[2].scatter(-cloud.xyz[:, 1], cloud.xyz[:, 2], c=cloud.dopplers, cmap='coolwarm', vmin=-limit,
+                                 vmax=limit, s=22, edgecolors='#52514e', linewidths=0.3)
+        fig.colorbar(points, ax=axes[2], label='Velocity (m/s), + away')
+    axes[2].set_title('Point cloud, seen from the radar')
+    if pose is not None:
+        from radarhpe.data.mmradpose_dataset import BONES
+        xyz = _to_radar_axes(pose)
+        for a, b in BONES:
+            axes[3].plot(-xyz[[a, b], 1], xyz[[a, b], 2], color='#2a78d6', lw=2)
+        axes[3].set_title('Motion capture, seen from the radar')
+    for ax in axes[2:]:
+        ax.set(xlim=(-1.5, 1.5), ylim=(-1.5, 1.5), aspect='equal', xlabel='Right (m)', ylabel='Up (m)')
+        ax.grid(color='#e1e0d9', lw=0.6)
+        ax.set_axisbelow(True)
+    fig.tight_layout()
+    if save_path is not None:
+        Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(save_path, dpi=110, bbox_inches='tight')
+    return fig
 
 
 def plot_hupr_overview(

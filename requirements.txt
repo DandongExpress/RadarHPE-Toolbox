@@ -1,8 +1,6 @@
-torch>=1.13
+torch>=2.4
 numpy
 scipy
-einops
 pyyaml
-tqdm
-huggingface_hub
-matplotlib
+matplotlib>=3.6
+pillow

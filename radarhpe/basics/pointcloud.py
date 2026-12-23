@@ -81,7 +81,7 @@ def heatmap_to_pointcloud(
         kwargs['threshold_scale'] = threshold_scale
     else:
         kwargs['pfa'] = pfa
-    result = cfar_2d(ra, mode=cfar_mode, **kwargs)  # type: ignore[arg-type]
+    result = cfar_2d(ra ** 2, mode=cfar_mode, **kwargs)  # CFAR works on power
 
     peaks = result.peaks
     if len(peaks) == 0:
@@ -137,7 +137,7 @@ def rd_heatmap_to_points(
     """CFAR on a range-Doppler map; returns ``(N, 2)`` of ``(range_m, velocity_mps)``."""
     cfg = cfg or RadarConfig()
     rd = to_rd_map(heatmap, reduce=cfar_kwargs.pop('reduce', 'max'))
-    result = cfar_2d(rd, **cfar_kwargs)
+    result = cfar_2d(rd ** 2, **cfar_kwargs)
     if len(result.peaks) == 0:
         return np.zeros((0, 2), np.float32), result
     r_axis = cfg.range_axis()

@@ -36,12 +36,27 @@ from radarhpe.basics.io import (
 )
 from radarhpe.basics.cfar import CFARResult, ca_cfar_2d, cfar_2d, nms_peaks, os_cfar_2d
 from radarhpe.basics.pointcloud import PointCloud, heatmap_to_pointcloud, polar_to_cartesian, rd_heatmap_to_points
+from radarhpe.basics.processing import (
+    ANTENNAS,
+    as_complex,
+    beamform,
+    crop,
+    detect_points,
+    doppler_fft,
+    range_fft,
+    remove_static,
+    steering_vectors,
+    synthesize_adc,
+)
 from radarhpe.basics.synthetic import synthesize_hupr_frame, synthesize_rad_cube
 from radarhpe.basics.visualize import (
+    animate_poses,
     plot_hupr_overview,
     plot_pointcloud,
+    plot_radar_frame,
     plot_ra_heatmap,
     plot_rd_heatmap,
+    plot_skeleton,
 )
 
 __all__ = [
@@ -70,10 +85,23 @@ __all__ = [
     'polar_to_cartesian',
     'heatmap_to_pointcloud',
     'rd_heatmap_to_points',
+    'ANTENNAS',
+    'as_complex',
+    'range_fft',
+    'remove_static',
+    'doppler_fft',
+    'crop',
+    'steering_vectors',
+    'beamform',
+    'detect_points',
+    'synthesize_adc',
     'synthesize_rad_cube',
     'synthesize_hupr_frame',
     'plot_ra_heatmap',
     'plot_rd_heatmap',
     'plot_pointcloud',
     'plot_hupr_overview',
+    'plot_radar_frame',
+    'plot_skeleton',
+    'animate_poses',
 ]

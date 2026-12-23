@@ -1,59 +1,94 @@
-"""Checkpoint / dataset download helpers.
-
-Pretrained weights and (optionally) small demo datasets are hosted on the
-Hugging Face Hub, mirroring IQA-PyTorch's distribution model. Large radar
-datasets (HuPR, XRF55, mmRadPose, MMVR) are NOT redistributed here — see
-docs/Dataset_Preparation.md for their original download pages and licenses.
-"""
+"""Download released weights and the small data sample; every file is checked against its SHA-256."""
+import hashlib
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Union
 
-DEFAULT_CACHE_DIR = Path(os.environ.get('RADARHPE_CACHE_DIR', Path.home() / '.cache' / 'radarhpe'))
+import yaml
+
+CACHE_DIR = Path(os.environ.get('RADARHPE_CACHE_DIR', Path.home() / '.cache' / 'radarhpe'))
+PACKAGE_DIR = Path(__file__).resolve().parents[1]
 
 
-def load_file_from_url_or_hub(
-    path_or_id: str,
-    repo_type: str = 'model',
-    filename: Optional[str] = None,
-    cache_dir: Optional[Path] = None,
-) -> str:
-    """Resolve a checkpoint reference to a local file path.
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
 
-    Accepts, in order of precedence:
-      1. An existing local file path -> returned unchanged.
-      2. A Hugging Face Hub repo id (e.g. ``DandongExpress/radarhpe-pulse-1f-hupr``)
-         -> downloaded (and cached) via ``huggingface_hub.hf_hub_download``.
 
-    Args:
-        path_or_id: local path or HF Hub repo id.
-        repo_type: HF Hub repo type, one of 'model' or 'dataset'.
-        filename: filename within the HF Hub repo (defaults to
-            'pytorch_model.bin' for repo ids without an explicit file).
-        cache_dir: override the local cache directory.
+def download(url: str, path: Path, checksum: str) -> Path:
+    """Return ``path``; download it first if it is missing."""
+    path = Path(path)
+    if not path.is_file():
+        import torch
+        path.parent.mkdir(parents=True, exist_ok=True)
+        print(f'downloading {path.name}', flush=True)
+        try:
+            torch.hub.download_url_to_file(url, str(path), hash_prefix=checksum, progress=False)
+        except OSError as error:
+            raise OSError(f'could not download {url} ({error}). Download it by hand and save it as {path}') from error
+    elif sha256(path) != checksum:
+        raise RuntimeError(f'{path} is damaged. Delete it and try again.')
+    return path
 
-    Returns:
-        Absolute local path to the resolved file.
-    """
-    local_path = Path(path_or_id)
-    if local_path.is_file():
-        return str(local_path)
 
+def model_registry() -> dict:
+    """``radarhpe/default_model_configs.yml``: released weights, papers and repositories of the models."""
+    with open(PACKAGE_DIR / 'default_model_configs.yml', encoding='utf-8') as f:
+        return yaml.safe_load(f)
+
+
+def saved_options(source: Union[str, Path]) -> dict:
+    """Model options stored in a checkpoint of ``train.py``; empty for all other weights."""
+    if not Path(source).is_file():
+        return {}
+    import torch
+    checkpoint = torch.load(source, map_location='cpu', weights_only=True)
+    model = checkpoint.get('model') if 'state_dict' in checkpoint else None
+    return (model or {}).get('options') or {}
+
+
+def resolve_weights(model: str, source: Union[bool, str, Path]) -> Path:
+    """Local path of the weights described by ``source``, see ``BaseRadarHPEModel.load_pretrained``."""
+    if source is not True and Path(source).is_file():
+        return Path(source)
+    released = model_registry().get(model, {}).get('checkpoints') or {}
+    if source is True:
+        if not released:
+            raise ValueError(f"there are no released weights for '{model}'; give the path of a checkpoint")
+        source = next(iter(released))
+    if source in released:
+        entry = released[source]
+        return download(entry['url'], CACHE_DIR / 'weights' / entry['url'].rsplit('/', 1)[1], entry['sha256'])
+    source = str(source)
+    if source.count('/') != 1 or source.endswith(('.pt', '.pth')):
+        names = ', '.join(released) or 'none'
+        raise FileNotFoundError(f"no file '{source}'. Released weights of '{model}': {names}")
     try:
         from huggingface_hub import hf_hub_download
-    except ImportError as e:  # pragma: no cover
-        raise ImportError(
-            "huggingface_hub is required to download pretrained checkpoints. "
-            "Install it with `pip install huggingface_hub`."
-        ) from e
+    except ImportError as error:
+        raise ImportError('downloads from the Hugging Face Hub need `pip install huggingface_hub`') from error
+    return Path(hf_hub_download(repo_id=source, filename='pytorch_model.bin', cache_dir=str(CACHE_DIR)))
 
-    cache_dir = cache_dir or DEFAULT_CACHE_DIR
-    cache_dir.mkdir(parents=True, exist_ok=True)
 
-    resolved = hf_hub_download(
-        repo_id=path_or_id,
-        filename=filename or 'pytorch_model.bin',
-        repo_type=repo_type,
-        cache_dir=str(cache_dir),
-    )
-    return resolved
+SAMPLE_URL = 'https://raw.githubusercontent.com/DandongExpress/RadarHPE-Toolbox/main/samples/mmradpose'
+SAMPLE_FILES = {
+    'spec.npy': '288aba6478fa615ae8600fe5867a918264e32c22875747f27872e00e8c571557',
+    'pose.npy': 'ef4d575b8bf6958273f663d38d241340d144b119e4093f3306121f953c3eafb9',
+    'rec.npy': '216ffbd447388399a5481d193ad6e50ee19095131a897740f34610037f9fed0b',
+    'frame.npy': '169f804c512edd666b77ae578bb675b826740b9828329ee454c1705d502ffa06',
+    'info.json': '79cd5a67b8469c8404d6dd762c5cb38de06d33b4947c53df9daf5cb24fbdfcbd',
+    'adc_frame.npy': 'fa7b7c3e1a9a9ac7f232798153c6a229045c7b472020ad03d210228b9d668330',
+}
+
+
+def sample_dir() -> Path:
+    """Folder of the mmRadPose sample: the one of the cloned repository, otherwise a download (13 MB)."""
+    local = PACKAGE_DIR.parent / 'samples' / 'mmradpose'
+    if all((local / name).is_file() for name in SAMPLE_FILES):
+        return local
+    for name, checksum in SAMPLE_FILES.items():
+        download(f'{SAMPLE_URL}/{name}', CACHE_DIR / 'samples' / 'mmradpose' / name, checksum)
+    return CACHE_DIR / 'samples' / 'mmradpose'

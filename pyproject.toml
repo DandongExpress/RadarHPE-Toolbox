@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "radarhpe"
-version = "0.1.0"
-description = "RadarHPE-Toolbox: a unified, physics-guided toolbox for mmWave radar Human Pose Estimation (HPE)."
+dynamic = ["version"]
+description = "Learn and develop mmWave radar human pose estimation: from the raw radar signal to 3D joints."
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 license = { file = "LICENSE" }
 authors = [
     { name = "Shuntian Zheng", email = "Shuntian.Zheng@warwick.ac.uk" },
@@ -24,22 +24,21 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "torch>=1.13",
+    "torch>=2.4",
     "numpy",
     "scipy",
-    "einops",
     "pyyaml",
-    "tqdm",
-    "huggingface_hub",
-    "matplotlib",
+    "matplotlib>=3.6",
+    "pillow",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "flake8", "black", "isort"]
-onnx = ["onnx", "onnxruntime"]
+dev = ["pytest", "flake8"]
+hub = ["huggingface_hub"]
 
 [project.urls]
 Homepage = "https://github.com/DandongExpress/RadarHPE-Toolbox"
+Tutorial = "https://github.com/DandongExpress/RadarHPE-Toolbox/blob/main/docs/Tutorials.md"
 Issues = "https://github.com/DandongExpress/RadarHPE-Toolbox/issues"
 
 [project.scripts]
@@ -51,6 +50,9 @@ radarhpe-infer = "radarhpe.inference:main"
 [project.entry-points."radarhpe.archs"]
 [project.entry-points."radarhpe.datasets"]
 [project.entry-points."radarhpe.metrics"]
+
+[tool.setuptools.dynamic]
+version = { attr = "radarhpe.version.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["."]

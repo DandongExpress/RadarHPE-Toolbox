@@ -1,65 +1,68 @@
 #!/usr/bin/env python
-"""Config-driven evaluation entry point::
+"""Compare models on the same data with the same metrics.
 
-    python eval.py --config options/test/pulse_1f_hupr.yml --ckpt checkpoints/pulse_1f_hupr_best.pth
+    python eval.py --sample --models pulse_1f pulse_kf                 # 120 real frames, no download of the dataset
+    python eval.py --root data/mmradpose_prepared --models pulse_1f simple_cnn=checkpoints/simple_cnn_mmradpose/last.pth
 
-Reports every metric declared in the config's ``metrics`` list (default:
-MPJPE + PA-MPJPE) without any post-hoc smoothing, matching the evaluation
-protocol described in all three source papers.
+A model is given as NAME (released weights) or NAME=WEIGHTS. WEIGHTS is a file or the name of released weights, such as
+mmradpose_seed1. The test split contains participants 1, 2 and 12, who are not used for training.
 """
 import argparse
+import json
 
 import torch
-from torch.utils.data import DataLoader
 
 import radarhpe
-from train import load_config  # reuse the same YAML loader
 
 
-def evaluate(cfg: dict, ckpt: str, device: str):
-    dataset_cfg = cfg['dataset']
-    model_cfg = cfg['model']
-    metric_names = cfg.get('metrics', ['mpjpe', 'pa_mpjpe'])
-
-    test_set = radarhpe.create_dataset(
-        dataset_cfg['name'],
-        root=dataset_cfg['root'],
-        split=dataset_cfg.get('test_split', 'test'),
-    )
-    test_loader = DataLoader(test_set, batch_size=cfg.get('eval', {}).get('batch_size', 8))
-
-    model = radarhpe.create_model(model_cfg['name'], pretrained=ckpt, device=device, **model_cfg.get('kwargs', {}))
-    model.eval()
-
-    metrics = {name: radarhpe.create_metric(name) for name in metric_names}
-    totals = {name: 0.0 for name in metric_names}
-    n_batches = 0
-
-    with torch.no_grad():
-        for batch in test_loader:
-            rad = batch['rad'].to(device)
-            gt_pose = batch['pose'].to(device)
-            pred_pose = model(rad)
-
-            for name, fn in metrics.items():
-                totals[name] += fn(pred_pose, gt_pose).item()
-            n_batches += 1
-
-    print('Evaluation results:')
-    for name in metric_names:
-        avg = totals[name] / max(n_batches, 1)
-        print(f'  {name}: {avg:.4f}')
+def average_pose(dataset, mean):
+    """Predictions of a "model" that ignores the radar and always returns the same pose. Real models must be better."""
+    recording = dataset.recording_of(range(len(dataset)))
+    true = torch.from_numpy(dataset.pose[dataset.index])
+    sequences = [true[recording == r] for r in sorted(set(recording))]
+    return [(torch.from_numpy(mean).expand_as(s), s) for s in sequences]
 
 
 def main():
-    parser = argparse.ArgumentParser(description='RadarHPE-Toolbox evaluation entry point.')
-    parser.add_argument('--config', required=True, help='path to a YAML config under options/test/')
-    parser.add_argument('--ckpt', required=True, help='local checkpoint path or HF Hub repo id')
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--root', help='folder of the prepared dataset')
+    source.add_argument('--sample', action='store_true', help='use the small sample of the repository')
+    parser.add_argument('--models', nargs='+', default=['pulse_1f', 'pulse_kf'], metavar='NAME[=WEIGHTS]')
+    parser.add_argument('--dataset', default='mmradpose')
+    parser.add_argument('--split', default='test')
+    parser.add_argument('--save', help='also write the results to this JSON file')
     parser.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
     args = parser.parse_args()
 
-    cfg = load_config(args.config)
-    evaluate(cfg, args.ckpt, args.device)
+    if args.sample:
+        data = radarhpe.load_sample()
+    else:
+        data = radarhpe.create_dataset(args.dataset, root=args.root, split=args.split)
+    rows = {}
+    if args.dataset == 'mmradpose' and not args.sample:
+        training = radarhpe.create_dataset(args.dataset, root=args.root, split='train')
+        if len(training):
+            constant = average_pose(data, training.pose_stats()[0])
+            rows['average pose, no radar'] = radarhpe.evaluate(None, data, results=constant)
+    for item in args.models:
+        print(f'testing {item} on {len(data)} frames ...', flush=True)
+        name, _, weights = item.partition('=')
+        model = radarhpe.create_model(name, pretrained=weights or True, device=args.device)
+        rows[item] = radarhpe.evaluate(model, data, args.device)
+
+    first = next(iter(rows.values()))
+    print(f"\n{first['frames']} frames. MPJPE and PA-MPJPE in mm, MPJVE and AKV in mm per frame; "
+          f"AKV of the true motion: {first['AKV of the true motion']:.2f}")
+    if args.sample:
+        print('The sample is only a demonstration; use the full test split to compare models.')
+    width = max(map(len, rows)) + 2
+    print('\n' + 'model'.ljust(width) + ''.join(f'{m:>10}' for m in ('MPJPE', 'PA-MPJPE', 'MPJVE', 'AKV')))
+    for name, r in rows.items():
+        print(name.ljust(width) + ''.join(f'{r[m]:>10.2f}' for m in ('MPJPE', 'PA-MPJPE', 'MPJVE', 'AKV')))
+    if args.save:
+        with open(args.save, 'w') as f:
+            json.dump(rows, f, indent=1)
 
 
 if __name__ == '__main__':

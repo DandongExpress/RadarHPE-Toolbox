@@ -17,9 +17,10 @@ venv/
 env/
 
 # Data & checkpoints (large, user-provided; see docs/Dataset_Preparation.md)
-data/
-checkpoints/
+/data/
+/checkpoints/
 *.pth
+*.pt
 *.onnx
 !examples/**/*.onnx
 

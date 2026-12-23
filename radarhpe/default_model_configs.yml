@@ -1,58 +1,53 @@
-# Registry metadata for every model shipped with RadarHPE-Toolbox.
-# This mirrors pyiqa's default_model_configs.yml: it is *not* imported by the
-# Python registry mechanism (registration happens via @MODEL_REGISTRY.register
-# decorators in radarhpe/archs/*_arch.py) — it exists so that docs, the CLI
-# `--list` output, and third-party tooling have a single machine-readable
-# source of truth for citations, supported datasets, and checkpoint links.
+# Papers, repositories and released weights of the models. `radarhpe.create_model(name, pretrained=True)` loads the first
+# checkpoint of the list; the others are chosen by name, e.g. `pretrained='mmradpose_seed1'`.
 
 pulse_1f:
-  display_name: "PULSE (single-frame)"
-  arch: radarhpe.archs.pulse_arch.PULSESingleFrame
-  paper: "Zheng et al., Doppler Prompting for Stable mmWave-based Human Pose Estimation, ICML 2026"
+  display_name: "PULSE, single frame"
+  paper: "Doppler Prompting for Stable mmWave-based Human Pose Estimation, ICML 2026"
   arxiv: "2605.13233"
-  datasets: [HuPR, XRF55, mmRadPose]
-  metrics: [MPJPE, PA-MPJPE, MPJVE, AKV]
-  params_m: 12
-  latency_ms: 5.1
+  repository: https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation
+  datasets: [mmRadPose]
   checkpoints:
-    hupr: null       # TODO: fill in HF Hub repo id once uploaded, e.g. DandongExpress/radarhpe-pulse-1f-hupr
-    xrf55: null
-    mmradpose: null
+    mmradpose_seed0:
+      url: https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation/raw/main/checkpoints/PULSE-1F-stab-AKV6.5_mmRadPose_26j_test-p1p2p12_ep20_seed0.pt
+      sha256: 59625fd953360be32722ff682763285b8a96db3c64497a384e7f8d230c0f5cad
+    mmradpose_seed1:
+      url: https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation/raw/main/checkpoints/PULSE-1F-stab-AKV6.5_mmRadPose_26j_test-p1p2p12_ep20_seed1.pt
+      sha256: 483e72cf6e80e4ba3d95f382675ea98f584574dbc69e9c1396f778f179409fc2
+    mmradpose_seed2:
+      url: https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation/raw/main/checkpoints/PULSE-1F-stab-AKV6.5_mmRadPose_26j_test-p1p2p12_ep20_seed2.pt
+      sha256: 452f2d0d2fcee91a7fab9e727fec2a73b703613973392bae32cbfb7401c13f50
 
 pulse_kf:
-  display_name: "PULSE (multi-frame, K=9)"
-  arch: radarhpe.archs.pulse_arch.PULSEMultiFrame
-  paper: "Zheng et al., Doppler Prompting for Stable mmWave-based Human Pose Estimation, ICML 2026"
+  display_name: "PULSE, window of 9 frames"
+  paper: "Doppler Prompting for Stable mmWave-based Human Pose Estimation, ICML 2026"
   arxiv: "2605.13233"
-  datasets: [HuPR, XRF55, mmRadPose]
-  metrics: [MPJPE, PA-MPJPE, MPJVE, AKV]
+  repository: https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation
+  datasets: [mmRadPose]
   checkpoints:
-    hupr: null
-    xrf55: null
-    mmradpose: null
+    mmradpose_seed0:
+      url: https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation/raw/main/checkpoints/PULSE-KF9-stab-AKV5.4_mmRadPose_26j_test-p1p2p12_ep20_seed0.pt
+      sha256: b8d19911ba7642065e987ea0e38c0244f8064d3fbf1a20e2b3406d9901c22cf1
+    mmradpose_seed1:
+      url: https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation/raw/main/checkpoints/PULSE-KF9-stab-AKV5.4_mmRadPose_26j_test-p1p2p12_ep20_seed1.pt
+      sha256: 82dae79e36dc2ea661ada1f86873490c9d1becc494e4e66672fd234f22159eb0
+    mmradpose_seed2:
+      url: https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation/raw/main/checkpoints/PULSE-KF9-stab-AKV5.4_mmRadPose_26j_test-p1p2p12_ep20_seed2.pt
+      sha256: f4f91aca3f08a9ef79bae83a071d4cea98aac0542adb8ad8b82ac337eb32d327
 
-agile_hpe:
-  display_name: "Agile mmWave HPE (SSP/MCP/HMSF + PRN)"
-  arch: radarhpe.archs.agile_arch.AgileHPE
-  paper: "Zheng et al., Why Learn What Physics Already Knows?, ICME 2026"
-  arxiv: "2603.08236"
-  datasets: [HuPR]
-  metrics: [MAJPE, PA-MAJPE]
-  params_m: 5.1
-  runtime_profiles: [ultra_light, light, balanced, high_precision, ultra_precision]
-  edge_target: "Raspberry Pi 5"
-  edge_fps: 18.2
-  checkpoints:
-    hupr_balanced: null
+simple_cnn:
+  display_name: "Small CNN to start from"
+  paper: "none (example of this toolbox)"
+  datasets: [mmRadPose]
+  checkpoints: {}
 
-pppr:
-  display_name: "PPPR (Gaussian-primitive parametric representation)"
-  arch: radarhpe.archs.pppr_arch.PPPRModel
-  paper: "Zheng et al., Person Parametric Physics-informed Representation for mmWave-based HPE, ACM IMWUT/UbiComp 2026"
-  arxiv: "2512.23054"
-  datasets: [MMVR, HuPR, XRF55]
-  metrics: [MPJPE, PA-MPJPE]
-  supported_backbones: [RETR, HuprModel, mmDiff, PoseformerV2, MLP]
-  supported_input_types: [heatmap, pc, pppr, pppr_heatmap, pppr_pc]
-  checkpoints:
-    retr_mmvr_pppr: null
+# Not part of the toolbox yet; `create_model` points to the repository of the paper.
+planned:
+  agile_hpe:
+    paper: "Why Learn What Physics Already Knows? Realizing Agile mmWave-based Human Pose Estimation via Physics-Guided Preprocessing, ICME 2026"
+    arxiv: "2603.08236"
+    repository: https://github.com/DandongExpress/Agile-MmWave-Hpe
+  pppr:
+    paper: "Person Parametric Physics-informed Representation for mmWave-based Human Pose Estimation, ACM IMWUT / UbiComp 2026"
+    arxiv: "2512.23054"
+    repository: https://github.com/DandongExpress/PPPR
