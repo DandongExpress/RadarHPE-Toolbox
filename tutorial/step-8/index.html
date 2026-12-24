@@ -990,6 +990,7 @@
 <li><strong>Do more frames help?</strong> Give your model nine frames instead of one.</li>
 <li><strong>What does the gate of PULSE do?</strong> The <a href="https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation">PULSE repository</a> can train PULSE without the gate, without the local attention or without Doppler.</li>
 <li><strong>How much has to be learned?</strong> Agile replaces the first layers by fixed rules. Try some of them in front of your own network. The <a href="https://github.com/DandongExpress/Agile-MmWave-Hpe">Agile repository</a> trains Agile in one or two minutes on an RTX 4090, so many experiments fit into one afternoon.</li>
+<li><strong>What should the network read?</strong> <a href="https://github.com/DandongExpress/PPPR">PPPR</a> replaces the radar tensor by one Gaussian per joint. A <a href="https://colab.research.google.com/github/DandongExpress/PPPR/blob/main/notebooks/heatmap_to_pppr.ipynb">notebook</a> computes it for the sample of this tutorial, without a GPU.</li>
 </ul>
 <p>Use the validation person (<code>--split val</code>) for all decisions and the test people only once at the end. Train each variant with several seeds (<code>--set train.seed=1</code>), because small differences are often chance.</p>
 <p>If you have a model that others should know, open a <a href="../../extend/">pull request</a>.</p>

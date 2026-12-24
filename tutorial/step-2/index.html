@@ -993,7 +993,7 @@
 <li><strong>Point cloud.</strong> For every detected cell we know distance, velocity and direction, so we can place it in space. The colour is the velocity. You can recognise the stretched arms.</li>
 <li><strong>Motion capture.</strong> The true pose, measured with markers on the body.</li>
 </ol>
-<p>This is the difficulty of radar pose estimation: a few noisy points instead of a clear picture. A single frame often misses whole body parts.</p>
+<p>This is the difficulty of radar pose estimation: a few noisy points instead of a clear picture. A single frame often misses whole body parts. <a href="https://dandongexpress.github.io/PPPR/">PPPR</a> is one answer: it describes each joint as one Gaussian and fits these to the radar signal. Its page shows radar recordings as heatmap, point cloud and PPPR side by side.</p>
 <p><strong>Try this.</strong> CFAR has one main setting, the accepted rate of false alarms:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>examples/demo_cfar_pointcloud.py<span class="w"> </span>--pfa<span class="w"> </span>1e-3<span class="w"> </span>--save<span class="w"> </span>outputs/more_points.png
 python<span class="w"> </span>examples/demo_cfar_pointcloud.py<span class="w"> </span>--pfa<span class="w"> </span>1e-10<span class="w"> </span>--save<span class="w"> </span>outputs/fewer_points.png
