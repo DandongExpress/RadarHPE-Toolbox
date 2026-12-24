@@ -107,7 +107,7 @@ This model is not in the toolbox yet. `create_model` tells you where to find it.
 
 | Name | Paper | Code |
 |---|---|---|
-| `pppr` | *Person Parametric Physics-informed Representation for mmWave-based Human Pose Estimation*, ACM IMWUT / UbiComp 2026 ([arXiv](https://arxiv.org/abs/2512.23054)) | [PPPR](https://github.com/DandongExpress/PPPR) |
+| `pppr` | *Person Parametric Physics-informed Representation for mmWave-based Human Pose Estimation*, ACM IMWUT / UbiComp 2026 ([arXiv](https://arxiv.org/abs/2512.23054)) | [PPPR](https://github.com/DandongExpress/PPPR), [interactive demo](https://dandongexpress.github.io/PPPR/) |
 
 ---
 

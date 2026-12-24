@@ -86,7 +86,7 @@ This person lifts both arms. From left to right:
 3. **Point cloud.** For every detected cell we know distance, velocity and direction, so we can place it in space. The colour is the velocity. You can recognise the stretched arms.
 4. **Motion capture.** The true pose, measured with markers on the body.
 
-This is the difficulty of radar pose estimation: a few noisy points instead of a clear picture. A single frame often misses whole body parts.
+This is the difficulty of radar pose estimation: a few noisy points instead of a clear picture. A single frame often misses whole body parts. [PPPR](https://dandongexpress.github.io/PPPR/) is one answer: it describes each joint as one Gaussian and fits these to the radar signal. Its page shows radar recordings as heatmap, point cloud and PPPR side by side.
 
 **Try this.** CFAR has one main setting, the accepted rate of false alarms:
 
@@ -303,6 +303,7 @@ You now have everything for a small research project: a dataset, a fair test, a 
 - **Do more frames help?** Give your model nine frames instead of one.
 - **What does the gate of PULSE do?** The [PULSE repository](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) can train PULSE without the gate, without the local attention or without Doppler.
 - **How much has to be learned?** Agile replaces the first layers by fixed rules. Try some of them in front of your own network. The [Agile repository](https://github.com/DandongExpress/Agile-MmWave-Hpe) trains Agile in one or two minutes on an RTX 4090, so many experiments fit into one afternoon.
+- **What should the network read?** [PPPR](https://github.com/DandongExpress/PPPR) replaces the radar tensor by one Gaussian per joint. A [notebook](https://colab.research.google.com/github/DandongExpress/PPPR/blob/main/notebooks/heatmap_to_pppr.ipynb) computes it for the sample of this tutorial, without a GPU.
 
 Use the validation person (`--split val`) for all decisions and the test people only once at the end. Train each variant with several seeds (`--set train.seed=1`), because small differences are often chance.
 

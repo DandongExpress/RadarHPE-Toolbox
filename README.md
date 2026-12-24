@@ -89,7 +89,7 @@ python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf agile_h
 | `agile_hpe` | [Agile mmWave HPE](https://github.com/DandongExpress/Agile-MmWave-Hpe), fixed physics-guided front end and a small regressor ([ICME 2026](https://arxiv.org/abs/2603.08236)) | released |
 | `simple_cnn` | a small network to start from | train it in a few minutes |
 
-The weights are also on Hugging Face: [PULSE](https://huggingface.co/shuntian-zheng/PULSE-mmWave-HPE), [Agile](https://huggingface.co/shuntian-zheng/Agile-mmWave-HPE). Details: [docs/ModelCard.md](docs/ModelCard.md). Not in the toolbox yet: [PPPR](https://github.com/DandongExpress/PPPR) ([IMWUT / UbiComp 2026](https://arxiv.org/abs/2512.23054)).
+The weights are also on Hugging Face: [PULSE](https://huggingface.co/shuntian-zheng/PULSE-mmWave-HPE), [Agile](https://huggingface.co/shuntian-zheng/Agile-mmWave-HPE). Details: [docs/ModelCard.md](docs/ModelCard.md). Not in the toolbox yet: [PPPR](https://github.com/DandongExpress/PPPR) ([IMWUT / UbiComp 2026](https://arxiv.org/abs/2512.23054), [interactive demo](https://dandongexpress.github.io/PPPR/)).
 
 ## Datasets
 
