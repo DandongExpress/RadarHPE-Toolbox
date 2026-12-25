@@ -304,6 +304,7 @@ You now have everything for a small research project: a dataset, a fair test, a 
 - **What does the gate of PULSE do?** The [PULSE repository](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) can train PULSE without the gate, without the local attention or without Doppler.
 - **How much has to be learned?** Agile replaces the first layers by fixed rules. Try some of them in front of your own network. The [Agile repository](https://github.com/DandongExpress/Agile-MmWave-Hpe) trains Agile in one or two minutes on an RTX 4090, so many experiments fit into one afternoon.
 - **What should the network read?** [PPPR](https://github.com/DandongExpress/PPPR) replaces the radar tensor by one Gaussian per joint. A [notebook](https://colab.research.google.com/github/DandongExpress/PPPR/blob/main/notebooks/heatmap_to_pppr.ipynb) computes it for the sample of this tutorial, without a GPU.
+- **Does simulated data help?** [VideoRadarSim](https://github.com/DandongExpress/VideoRadarSim) simulates the radar signal of a moving person, from a built-in movement or from your own video. `videoradar dataset` writes recordings that this toolbox opens. Change the radar or the room and watch the heatmap.
 
 Use the validation person (`--split val`) for all decisions and the test people only once at the end. Train each variant with several seeds (`--set train.seed=1`), because small differences are often chance.
 

@@ -95,6 +95,8 @@ The weights are also on Hugging Face: [PULSE](https://huggingface.co/shuntian-zh
 
 **mmRadPose** is ready to use: a sample is included, and one command prepares the full dataset. Loaders for your own converted versions of **HuPR**, **XRF55** and **MMVR** are included as well. See [docs/Dataset_Preparation.md](docs/Dataset_Preparation.md).
 
+**More data without a radar:** [VideoRadarSim](https://github.com/DandongExpress/VideoRadarSim) turns videos of people or built-in movements into simulated radar recordings with 3D poses. `videoradar dataset` writes them in the layout of mmRadPose, which the toolbox opens directly.
+
 ---
 
 ## Why mmWave — and why this toolbox matters
