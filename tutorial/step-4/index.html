@@ -385,6 +385,8 @@
       
         
       
+        
+      
     
     
     
@@ -711,6 +713,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../step-9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Step 9: Take it into the field
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../help/" class="md-nav__link">
         
   
@@ -983,7 +1013,7 @@
 
 
 <h1 id="step-4-measure-how-good-a-pose-is">Step 4: Measure how good a pose is<a class="headerlink" href="#step-4-measure-how-good-a-pose-is" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>eval.py<span class="w"> </span>--sample<span class="w"> </span>--models<span class="w"> </span>pulse_1f<span class="w"> </span>pulse_kf<span class="w"> </span>agile_hpe
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>eval.py<span class="w"> </span>--sample<span class="w"> </span>--models<span class="w"> </span>pulse_1f<span class="w"> </span>pulse_kf<span class="w"> </span>agile_hpe<span class="w"> </span>radarfieldkit
 </code></pre></div>
 <p>This prints a table with four metrics:</p>
 <table>
@@ -1024,7 +1054,7 @@
 </table>
 <p>Two warnings that save you time later:</p>
 <ul>
-<li><strong>One metric is not enough.</strong> A network that always predicts the same average pose has an AKV of 0, a low MPJVE when the person hardly moves, and is useless. Always read the velocity metrics together with MPJPE. AKV has no fixed best value: jitter raises it, too much smoothing lowers it. Compare it with the AKV of the true motion, which <code>eval.py</code> prints as well. <code>agile_hpe</code> is a good example: without its motion filter, every frame is predicted on its own. MPJPE does not show the trembling, MPJVE and AKV do.</li>
+<li><strong>One metric is not enough.</strong> A network that always predicts the same average pose has an AKV of 0, a low MPJVE when the person hardly moves, and is useless. Always read the velocity metrics together with MPJPE. AKV has no fixed best value: jitter raises it, too much smoothing lowers it. Compare it with the AKV of the true motion, which <code>eval.py</code> prints as well. <code>agile_hpe</code> and <code>radarfieldkit</code> are good examples: without a motion filter, every frame is predicted on its own. MPJPE does not show the trembling, MPJVE and AKV do.</li>
 <li><strong>The sample is only for practice.</strong> It has two recordings. Which model is better can only be answered on the whole test set, in the next step.</li>
 </ul>
 <p>The metrics are a few lines each in <a href="https://github.com/DandongExpress/RadarHPE-Toolbox/blob/main/radarhpe/metrics/pose_metrics.py"><code>radarhpe/metrics/pose_metrics.py</code></a>. You can use them for any prediction:</p>

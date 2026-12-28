@@ -385,6 +385,8 @@
       
         
       
+        
+      
     
     
     
@@ -711,6 +713,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../step-9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Step 9: Take it into the field
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../help/" class="md-nav__link">
         
   
@@ -994,9 +1024,9 @@ python<span class="w"> </span>-m<span class="w"> </span>radarhpe.data.prepare_mm
 </code></pre></div>
 <p>Afterwards the <code>.tar</code> file and <code>data/mmRadPose_rawdata</code> are no longer needed.
 3. Test the released models on the test people:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>eval.py<span class="w"> </span>--root<span class="w"> </span>data/mmradpose_prepared<span class="w"> </span>--models<span class="w"> </span>pulse_1f<span class="w"> </span>pulse_kf<span class="w"> </span>agile_hpe
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>eval.py<span class="w"> </span>--root<span class="w"> </span>data/mmradpose_prepared<span class="w"> </span>--models<span class="w"> </span>pulse_1f<span class="w"> </span>pulse_kf<span class="w"> </span>agile_hpe<span class="w"> </span>radarfieldkit
 </code></pre></div>
-<p>This takes a few minutes, mostly for reading 11 GB from the disk.</p>
+<p>This takes a few minutes, mostly for reading 11 GB from the disk. <code>radarfieldkit</code> works through the frames one by one on the CPU and needs a few minutes more.</p>
 </li>
 </ol>
 <p>The first line of the table is the <em>average pose</em>: a "model" that ignores the radar. Every useful model must be clearly better.</p>

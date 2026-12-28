@@ -385,6 +385,8 @@
       
         
       
+        
+      
     
     
     
@@ -603,6 +605,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#a-third-model-radarfieldkit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A third model: RadarFieldKit
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -739,6 +752,34 @@
     
   
     Step 8: Compare and improve
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../step-9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Step 9: Take it into the field
   
 
     
@@ -1032,6 +1073,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#a-third-model-radarfieldkit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A third model: RadarFieldKit
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1080,7 +1132,16 @@
 <span class="n">model</span> <span class="o">=</span> <span class="n">radarhpe</span><span class="o">.</span><span class="n">create_model</span><span class="p">(</span><span class="s1">'agile_hpe'</span><span class="p">,</span> <span class="n">pretrained</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">motion_filter</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">predicted</span><span class="p">,</span> <span class="n">true</span> <span class="o">=</span> <span class="n">radarhpe</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">radarhpe</span><span class="o">.</span><span class="n">load_sample</span><span class="p">())[</span><span class="mi">1</span><span class="p">]</span>
 </code></pre></div>
-<p>The other steps work with both models: write <code>agile_hpe</code> where you see <code>pulse_1f</code>.</p>
+<h3 id="a-third-model-radarfieldkit">A third model: RadarFieldKit<a class="headerlink" href="#a-third-model-radarfieldkit" title="Permanent link">&para;</a></h3>
+<p><a href="https://github.com/DandongExpress/RadarFieldKit">RadarFieldKit</a> is more of an engineering project than the other two. It is not mainly about a better number: it puts our experience from these projects into a system that makes it as easy as possible to use a radar in a real place, with affordable hardware such as a Raspberry Pi and without a GPU. Its question is: how much of the signal must be read, if every frame has to be ready in time?</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>examples/demo_pose.py<span class="w"> </span>--model<span class="w"> </span>radarfieldkit<span class="w"> </span>--save<span class="w"> </span>outputs/field.gif
+</code></pre></div>
+<p>It first finds the moving person with fixed rules, then reads only the part of the signal around this person. There are five <strong>profiles</strong>, from <code>ultra-light</code> (reads the least, is the fastest) to <code>ultra-precise</code> (reads the most, is the most accurate). Compare two of them:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>examples/demo_pose.py<span class="w"> </span>--model<span class="w"> </span>radarfieldkit<span class="w"> </span>--weights<span class="w"> </span>ultra-light<span class="w"> </span>--save<span class="w"> </span>outputs/field_light.gif
+python<span class="w"> </span>examples/demo_pose.py<span class="w"> </span>--model<span class="w"> </span>radarfieldkit<span class="w"> </span>--weights<span class="w"> </span>ultra-precise<span class="w"> </span>--save<span class="w"> </span>outputs/field_precise.gif
+</code></pre></div>
+<p>Without <code>--weights</code>, the profile in the middle (<code>balanced</code>) is used. How to choose a profile for a deadline is the topic of <a href="../step-9/">step 9</a>. See the <a href="https://arxiv.org/abs/2608.14176">paper</a>, where the method is called PRISM.</p>
+<p>The other steps work with all three: write <code>agile_hpe</code> or <code>radarfieldkit</code> where you see <code>pulse_1f</code>.</p>
 
 
 

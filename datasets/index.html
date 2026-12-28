@@ -383,6 +383,8 @@
       
         
       
+        
+      
     
     
     
@@ -676,6 +678,34 @@
     
   
     Step 8: Compare and improve
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/step-9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Step 9: Take it into the field
   
 
     
@@ -1128,7 +1158,7 @@
 <tr>
 <td><a href="#mmradpose">mmRadPose</a></td>
 <td><code>'mmradpose'</code></td>
-<td>sample included, preparation script, split, released PULSE and Agile weights</td>
+<td>sample included, preparation script, split, released PULSE, Agile and RadarFieldKit weights</td>
 </tr>
 <tr>
 <td><a href="#hupr">HuPR</a></td>
@@ -1167,7 +1197,7 @@ python<span class="w"> </span>-m<span class="w"> </span>radarhpe.data.prepare_mm
 <span class="n">item</span><span class="p">[</span><span class="s1">'pose'</span><span class="p">]</span>    <span class="c1"># [26, 3] in mm, relative to the hips</span>
 </code></pre></div>
 <p>With <code>k_frames=9</code>, <code>rad</code> gets a leading axis with the last nine frames.</p>
-<p><strong>Split.</strong> By person: participants 1, 2 and 12 for testing, 3 for validation, the other eight for training. It is the split of the released PULSE and Agile weights. If you change it (<code>test_people</code>, <code>val_people</code>), these weights have seen some of your test people.</p>
+<p><strong>Split.</strong> By person: participants 1, 2 and 12 for testing, 3 for validation, the other eight for training. It is the split of the released weights. If you change it (<code>test_people</code>, <code>val_people</code>), these weights have seen some of your test people.</p>
 <p><strong>Axes of the joints.</strong> Room coordinates: <span class="arithmatex">\(x\)</span> to the right (seen from the radar), <span class="arithmatex">\(y\)</span> away from the radar, <span class="arithmatex">\(z\)</span> up. The names of the joints and the bones are <code>JOINTS</code> and <code>BONES</code> in <a href="https://github.com/DandongExpress/RadarHPE-Toolbox/blob/main/radarhpe/data/mmradpose_dataset.py"><code>radarhpe/data/mmradpose_dataset.py</code></a>.</p>
 <hr />
 <h2 id="hupr">HuPR<a class="headerlink" href="#hupr" title="Permanent link">&para;</a></h2>
