@@ -9,7 +9,7 @@ from radarhpe.basics import (
     RadarConfig,
     as_complex,
     ca_cfar_2d,
-    canonicalize_hupr,
+    canonicalize_heatmap,
     crop,
     detect_points,
     doppler_fft,
@@ -19,7 +19,7 @@ from radarhpe.basics import (
     range_fft,
     remove_static,
     synthesize_adc,
-    synthesize_hupr_frame,
+    synthesize_frame,
     synthesize_rad_cube,
     to_ra_map,
     to_rad_magnitude,
@@ -33,11 +33,11 @@ def test_range_resolution_matches_bandwidth():
 
 
 def test_synthesize_and_convert_layouts():
-    cube = synthesize_hupr_frame(complex_output=True)
+    cube = synthesize_frame(complex_output=True)
     assert cube.ndim == 4
     assert np.iscomplexobj(cube)
 
-    canon = canonicalize_hupr(cube)
+    canon = canonicalize_heatmap(cube)
     assert canon.shape == (cube.shape[0], 64, 64, 8)
     assert not np.iscomplexobj(canon)
     ra = to_ra_map(cube)
@@ -53,7 +53,7 @@ def test_rad_cube_roundtrip_axes():
     rad = synthesize_rad_cube()
     assert rad.shape == (64, 64, 16)
     # Feed (R,A,D) into canonicalize → (D,R,A,1)
-    canon = canonicalize_hupr(rad)
+    canon = canonicalize_heatmap(rad)
     assert canon.shape[0] == 16
     assert canon.shape[1] == 64
     assert canon.shape[2] == 64
@@ -75,7 +75,7 @@ def test_os_cfar_runs():
 
 
 def test_heatmap_to_pointcloud_synthetic():
-    cube = synthesize_hupr_frame()
+    cube = synthesize_frame()
     cloud, cfar = heatmap_to_pointcloud(cube, top_k=32, pfa=1e-2)
     assert cloud.xyz.shape[1] == 3
     assert len(cloud.xyz) == len(cloud.ranges) == len(cloud.intensities)
@@ -126,7 +126,7 @@ def test_mmradpose_radar_settings():
 
 
 def test_all_synthetic_targets_are_detected():
-    cloud, _ = heatmap_to_pointcloud(synthesize_hupr_frame())
+    cloud, _ = heatmap_to_pointcloud(synthesize_frame())
     for distance, azimuth in ((3.5, -10), (4.2, 15), (5.0, 0)):
         assert np.min(np.abs(cloud.ranges - distance) + np.abs(np.rad2deg(cloud.azimuths) - azimuth) / 10) < 0.4
 

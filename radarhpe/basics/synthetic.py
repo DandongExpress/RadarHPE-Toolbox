@@ -56,13 +56,13 @@ def synthesize_rad_cube(
     return cube.astype(np.float32)
 
 
-def synthesize_hupr_frame(
+def synthesize_frame(
     targets: Optional[List[dict]] = None,
     cfg: Optional[RadarConfig] = None,
     complex_output: bool = True,
     rng: Optional[np.random.Generator] = None,
 ) -> np.ndarray:
-    """Synthesize a HuPR-like ``(D, R, A, E)`` cube (complex or magnitude)."""
+    """Synthesize a ``(D, R, A, E)`` cube (complex or magnitude)."""
     cfg = cfg or RadarConfig()
     rad = synthesize_rad_cube(targets=targets, cfg=cfg, rng=rng)  # (R, A, D)
     # (D, R, A) then expand elevation with a mild taper.

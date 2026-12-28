@@ -1,11 +1,11 @@
-"""I/O helpers for HuPR-style mmWave heatmaps.
+"""I/O helpers for mmWave heatmaps of one radar, or of a horizontal and a vertical one.
 
-HuPR stores per-frame complex FFT cubes as ``.npy`` under::
+Every frame is a complex FFT cube in a ``.npy`` file::
 
-    data/HuPR/single_<id>/hori/000000000.npy
-    data/HuPR/single_<id>/vert/000000000.npy
+    <recording>/hori/000000000.npy
+    <recording>/vert/000000000.npy
 
-Native HuPR shape after preprocessing is ``(D, R, A, E)`` complex, typically
+The shape is ``(D, R, A, E)`` complex, typically
 ``(16, 64, 64, 8)``. RadarHPE model loaders instead expect magnitude RAD cubes
 ``(R, A, D)`` — see :func:`to_rad_magnitude`.
 """
@@ -20,10 +20,10 @@ PathLike = Union[str, Path]
 
 
 def load_heatmap(path: PathLike) -> np.ndarray:
-    """Load a single HuPR (or compatible) heatmap ``.npy`` file.
+    """Load a single heatmap ``.npy`` file.
 
     Returns the array as stored on disk (complex or real). Does not change
-    axis order — use :func:`canonicalize_hupr` / :func:`to_rad_magnitude`.
+    axis order — use :func:`canonicalize_heatmap` / :func:`to_rad_magnitude`.
     """
     arr = np.load(path, allow_pickle=False)
     if arr.ndim < 2:
@@ -31,8 +31,8 @@ def load_heatmap(path: PathLike) -> np.ndarray:
     return arr
 
 
-def load_hupr_frame(hori_path: PathLike, vert_path: Optional[PathLike] = None) -> Dict[str, np.ndarray]:
-    """Load one HuPR frame (horizontal ± optional vertical radar).
+def load_two_radar_frame(hori_path: PathLike, vert_path: Optional[PathLike] = None) -> Dict[str, np.ndarray]:
+    """Load one frame (horizontal ± optional vertical radar).
 
     Returns a dict with keys ``hori`` and optionally ``vert``.
     """
@@ -42,10 +42,10 @@ def load_hupr_frame(hori_path: PathLike, vert_path: Optional[PathLike] = None) -
     return out
 
 
-def list_hupr_frames(sequence_dir: PathLike) -> List[Tuple[Path, Optional[Path]]]:
-    """Pair ``hori/*.npy`` with matching ``vert/*.npy`` under a HuPR sequence.
+def list_two_radar_frames(sequence_dir: PathLike) -> List[Tuple[Path, Optional[Path]]]:
+    """Pair ``hori/*.npy`` with matching ``vert/*.npy`` of one recording.
 
-    ``sequence_dir`` should be e.g. ``data/HuPR/single_1``.
+    ``sequence_dir`` is the folder that contains ``hori/``.
     """
     root = Path(sequence_dir)
     hori_dir = root / 'hori'
@@ -69,14 +69,14 @@ def magnitude(heatmap: np.ndarray) -> np.ndarray:
     return np.asarray(heatmap, dtype=np.float32)
 
 
-def canonicalize_hupr(heatmap: np.ndarray) -> np.ndarray:
-    """Normalise HuPR-like arrays to ``(D, R, A, E)`` magnitude.
+def canonicalize_heatmap(heatmap: np.ndarray) -> np.ndarray:
+    """Normalise heatmaps to ``(D, R, A, E)`` magnitude.
 
     Accepted inputs:
-      * ``(D, R, A, E)`` complex / real  — native HuPR save format
+      * ``(D, R, A, E)`` complex / real  — the format above
       * ``(R, A, D)`` magnitude RAD      — RadarHPE packed layout
       * ``(R, A)`` range-azimuth map
-      * ``(2, D, R, A, E)`` real/imag stacked (paper VRDAEMap layout)
+      * ``(2, D, R, A, E)`` real/imag stacked as one array
     """
     x = np.asarray(heatmap)
     if x.ndim == 5 and x.shape[0] == 2 and not np.iscomplexobj(x):
@@ -97,11 +97,11 @@ def canonicalize_hupr(heatmap: np.ndarray) -> np.ndarray:
 
 
 def to_rad_magnitude(heatmap: np.ndarray, elevation_reduce: str = 'mean') -> np.ndarray:
-    """Convert a HuPR-like cube to RadarHPE ``(R, A, D)`` magnitude RAD.
+    """Convert a heatmap to RadarHPE ``(R, A, D)`` magnitude RAD.
 
     Elevation is collapsed with ``mean`` or ``max``.
     """
-    cube = canonicalize_hupr(heatmap)  # (D, R, A, E)
+    cube = canonicalize_heatmap(heatmap)  # (D, R, A, E)
     if elevation_reduce == 'mean':
         cube = cube.mean(axis=-1)
     elif elevation_reduce == 'max':
@@ -113,8 +113,8 @@ def to_rad_magnitude(heatmap: np.ndarray, elevation_reduce: str = 'mean') -> np.
 
 
 def to_ra_map(heatmap: np.ndarray, reduce: str = 'mean') -> np.ndarray:
-    """Collapse a HuPR-like cube to a 2-D range-azimuth power map ``(R, A)``."""
-    cube = canonicalize_hupr(heatmap)  # (D, R, A, E)
+    """Collapse a heatmap to a 2-D range-azimuth power map ``(R, A)``."""
+    cube = canonicalize_heatmap(heatmap)  # (D, R, A, E)
     axes = (0, 3)  # Doppler + elevation
     if reduce == 'mean':
         return cube.mean(axis=axes).astype(np.float32)
@@ -125,7 +125,7 @@ def to_ra_map(heatmap: np.ndarray, reduce: str = 'mean') -> np.ndarray:
 
 def to_rd_map(heatmap: np.ndarray, reduce: str = 'mean') -> np.ndarray:
     """Collapse to a range-Doppler map ``(R, D)``."""
-    cube = canonicalize_hupr(heatmap)  # (D, R, A, E)
+    cube = canonicalize_heatmap(heatmap)  # (D, R, A, E)
     if reduce == 'mean':
         ra_collapsed = cube.mean(axis=(2, 3))  # (D, R)
     elif reduce == 'max':

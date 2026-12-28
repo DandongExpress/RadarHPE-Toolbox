@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- One loader for recordings that you converted yourself: `create_dataset('custom', root=...)`. It replaces three loaders that ran the same code under different names. The layouts of the files are the same.
+- Functions of `radarhpe.basics` with more general names: `load_two_radar_frame`, `list_two_radar_frames`, `canonicalize_heatmap`, `synthesize_frame` and `plot_overview`.
+
 ## 0.3.0
 
 - `radarfieldkit` is the system of the [RadarFieldKit repository](https://github.com/DandongExpress/RadarFieldKit), made for sensing in the field, with its released weights, in five profiles from `ultra-light` to `ultra-precise`. It runs on the CPU.
@@ -38,4 +43,4 @@
 ## 0.1.0
 
 - First version: registries for models, datasets and metrics, dataset loaders, MPJPE, PA-MPJPE and MPJVE.
-- `radarhpe.basics` with radar formulas, HuPR heatmaps, CFAR, point clouds and plots.
+- `radarhpe.basics` with radar formulas, heatmaps, CFAR, point clouds and plots.

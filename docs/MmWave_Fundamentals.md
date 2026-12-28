@@ -2,7 +2,7 @@
 
 How a radar signal becomes a heatmap and a point cloud: the ideas, the formulas, and the function of the toolbox for each step. You can read this page next to steps 1 and 2 of the [tutorial](Tutorials.md), or later, when you want to know why something works.
 
-The examples use **mmRadPose** (Texas Instruments IWR6843AOP radar), because a sample of it comes with the toolbox. The last section explains the format of **HuPR** (two IWR1843 radars).
+The examples use **mmRadPose** (Texas Instruments IWR6843AOP radar), because a sample of it comes with the toolbox. The last section is about heatmaps of other radars.
 
 ---
 
@@ -148,9 +148,9 @@ print(item['rad'].shape, item['pose'].shape)   # (64, 64, 16) and (26, 3)
 
 ---
 
-## 8. HuPR heatmaps
+## 8. Heatmaps of other radars
 
-[HuPR](https://github.com/robert80203/HuPR-A-Benchmark-for-Human-Pose-Estimation-Using-Millimeter-Wave-Radar) uses two radars, one of them rotated by 90°, so that one measures azimuth well (`hori`) and the other elevation (`vert`). After the preprocessing of the HuPR repository, each frame is a complex array of the shape `(16 Doppler, 64 range, 64 azimuth, 8 elevation)`.
+Some setups use two radars, one of them rotated by 90°, so that one measures azimuth well (`hori`) and the other elevation (`vert`). The functions below read complex heatmaps of one radar, for example with the shape `(16 Doppler, 64 range, 64 azimuth, 8 elevation)`.
 
 | Function | Result |
 |---|---|
@@ -161,11 +161,11 @@ print(item['rad'].shape, item['pose'].shape)   # (64, 64, 16) and (26, 3)
 | `heatmap_to_pointcloud(heatmap)` | CFAR point cloud |
 
 ```bash
-python examples/demo_heatmap.py --input data/HuPR/single_1/hori/000000000.npy --save outputs/hupr.png
-python examples/demo_cfar_pointcloud.py --hori data/HuPR/single_1/hori/000000000.npy --vert data/HuPR/single_1/vert/000000000.npy --save outputs/hupr_points.png
+python examples/demo_heatmap.py --input data/two_radars/hori/000000000.npy --save outputs/heatmap.png
+python examples/demo_cfar_pointcloud.py --hori data/two_radars/hori/000000000.npy --vert data/two_radars/vert/000000000.npy --save outputs/points.png
 ```
 
-Without the dataset, `synthesize_hupr_frame()` returns an artificial frame in the same format.
+Without such data, `synthesize_frame()` returns an artificial frame in the same format.
 
 ---
 
@@ -173,5 +173,4 @@ Without the dataset, `synthesize_hupr_frame()` returns an artificial frame in th
 
 1. Texas Instruments, *The fundamentals of millimeter wave radar sensors* ([PDF](https://www.ti.com/lit/pdf/spyy005)), and the [TI Radar Academy](https://dev.ti.com/tirex/explore/node?node=A__ABXnTSsO03lbOuTTMnyueg__RADAR-ACADEMY__GwxShWe__LATEST).
 2. M. A. Richards, *Fundamentals of Radar Signal Processing*, the chapter on CFAR detection.
-3. L. Engel et al., *Advanced Millimeter Wave Radar-Based Human Pose Estimation Enabled by a Deep Learning Neural Network Trained With Optical Motion Capture Ground Truth Data*, IEEE Journal of Microwaves, 2025 ([paper](https://doi.org/10.1109/JMW.2025.3535525), [dataset](https://zenodo.org/records/14738837)).
-4. S.-P. Lee et al., *HuPR: A Benchmark for Human Pose Estimation Using Millimeter Wave Radar*, WACV 2023 ([paper](https://arxiv.org/abs/2210.12564)).
+3. mmRadPose: [paper](https://doi.org/10.1109/JMW.2025.3535525), [dataset](https://zenodo.org/records/14738837).

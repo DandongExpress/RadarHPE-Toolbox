@@ -9,19 +9,6 @@ mmradpose:
   license: "CC BY-SA 4.0"
   preparation: "python -m radarhpe.data.prepare_mmradpose"
 
-hupr:
-  display_name: "HuPR"
-  root: data/HuPR
-  radar: "2 x TI IWR1843BOOST"
-  download_page: "https://github.com/robert80203/HuPR-A-Benchmark-for-Human-Pose-Estimation-Using-Millimeter-Wave-Radar"
-  license: "on request, see the download page"
-
-xrf55:
-  display_name: "XRF55"
-  root: data/XRF55
-  download_page: "https://github.com/aiotgroup/XRF55-repo"
-
-mmvr:
-  display_name: "MMVR"
-  root: data/MMVR
-  download_page: "https://arxiv.org/abs/2406.10708"
+custom:
+  display_name: "Your own recordings"
+  root: data/custom

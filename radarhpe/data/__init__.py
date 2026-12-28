@@ -15,13 +15,11 @@ _dataset_filenames = [f.stem for f in _dataset_folder.glob('*_dataset.py')]
 _dataset_modules = [importlib.import_module(f'radarhpe.data.{name}') for name in _dataset_filenames]
 
 # Re-export the concrete dataset classes for convenient direct imports, e.g.
-# `from radarhpe.data import HuPRDataset`.
-from radarhpe.data.hupr_dataset import HuPRDataset  # noqa: F401,E402
-from radarhpe.data.xrf55_dataset import XRF55Dataset  # noqa: F401,E402
+# `from radarhpe.data import MMRadPoseDataset`.
+from radarhpe.data.custom_dataset import CustomDataset  # noqa: F401,E402
 from radarhpe.data.mmradpose_dataset import MMRadPoseDataset  # noqa: F401,E402
-from radarhpe.data.mmvr_dataset import MMVRDataset  # noqa: F401,E402
 
 __all__ = [
     'BaseRadarPoseDataset', 'DATASET_REGISTRY',
-    'HuPRDataset', 'XRF55Dataset', 'MMRadPoseDataset', 'MMVRDataset',
+    'CustomDataset', 'MMRadPoseDataset',
 ]

@@ -1,7 +1,7 @@
 """FMCW mmWave radar physics helpers.
 
 Equations follow the TI Radar Academy module
-`Fundamentals of mmWave Radar Sensors` and the HuPR IWR1843BOOST setup.
+`Fundamentals of mmWave Radar Sensors`.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ C = 2.99792458e8
 class RadarConfig:
     """Chirp / array configuration used to map FFT bins to physical units.
 
-    Defaults approximate the HuPR IWR1843BOOST setup described in the paper:
+    Defaults approximate a common setup of the TI IWR1843BOOST:
     max range ≈ 11 m, range resolution ≈ 4.8 cm, azimuth FOV ≈ ±60°.
     """
 
@@ -29,7 +29,7 @@ class RadarConfig:
     chirp_period_s: float = 100e-6  # Tc between consecutive chirps
     num_chirps: int = 64
 
-    # Sampling / FFT sizes (after HuPR-style cropping / padding)
+    # Sampling / FFT sizes (after cropping / padding)
     num_range_bins: int = 64
     num_doppler_bins: int = 16
     num_azimuth_bins: int = 64

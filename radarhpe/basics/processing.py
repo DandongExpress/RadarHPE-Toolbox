@@ -51,7 +51,7 @@ def steering_vectors(angles: np.ndarray, positions: np.ndarray) -> np.ndarray:
 
 
 def beamform(rd: np.ndarray, cfg: RadarConfig, elevations: Optional[np.ndarray] = None) -> np.ndarray:
-    """Range-Doppler data ``[12, range, Doppler]`` -> ``[Doppler, range, azimuth, elevation]``, the layout of HuPR.
+    """Range-Doppler data ``[12, range, Doppler]`` -> a heatmap ``[Doppler, range, azimuth, elevation]``.
 
     For every direction, the antenna signals are shifted so that an echo from there adds up. Used with the plots and the
     CFAR functions of this package. ``elevations`` (radians) defaults to nine directions between -40 and 40 degrees.

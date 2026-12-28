@@ -307,7 +307,7 @@ def plot_radar_frame(
     return fig
 
 
-def plot_hupr_overview(
+def plot_overview(
     hori: np.ndarray,
     vert: Optional[np.ndarray] = None,
     cloud: Optional[PointCloud] = None,

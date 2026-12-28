@@ -105,8 +105,8 @@ def heatmap_to_pointcloud(
     dopplers = np.full(len(ranges), np.nan, dtype=np.float32)
 
     # If Doppler is present, attach the argmax velocity at each (R, A).
-    from radarhpe.basics.io import canonicalize_hupr
-    cube = canonicalize_hupr(heatmap)  # (D, R, A, E)
+    from radarhpe.basics.io import canonicalize_heatmap
+    cube = canonicalize_heatmap(heatmap)  # (D, R, A, E)
     if cube.shape[0] > 1:
         d_cube = cube.max(axis=-1)  # (D, R, A)
         d_axis = cfg.doppler_axis()

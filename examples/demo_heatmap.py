@@ -3,7 +3,7 @@
 
     python examples/demo_heatmap.py --save outputs/heatmap.png                 # a real mmRadPose frame (default)
     python examples/demo_heatmap.py --synthetic --save outputs/known.png       # two targets with known positions
-    python examples/demo_heatmap.py --input data/HuPR/single_1/hori/000000000.npy --save outputs/hupr.png
+    python examples/demo_heatmap.py --input data/two_radars/hori/000000000.npy --save outputs/two_radars.png
 """
 import argparse
 from pathlib import Path
@@ -44,7 +44,7 @@ def plot_chain(adc):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--input', help='heatmap .npy of HuPR instead of the mmRadPose sample')
+    parser.add_argument('--input', help='heatmap .npy of another radar instead of the mmRadPose sample')
     parser.add_argument('--synthetic', action='store_true', help='simulated echoes of two known targets')
     parser.add_argument('--save', help='write the figure to this file instead of showing it')
     args = parser.parse_args()

@@ -3,11 +3,9 @@
 | Dataset | `create_dataset` | In the toolbox |
 |---|---|---|
 | [mmRadPose](#mmradpose) | `'mmradpose'` | sample included, preparation script, split, released PULSE, Agile and RadarFieldKit weights |
-| [HuPR](#hupr) | `'hupr'` | heatmap tools and plots; training data after your own conversion |
-| [XRF55](#xrf55-and-mmvr) | `'xrf55'` | after your own conversion |
-| [MMVR](#xrf55-and-mmvr) | `'mmvr'` | after your own conversion |
+| [Your own recordings](#layouts-for-your-own-data) | `'custom'` | after conversion to one of three simple layouts |
 
-Start with mmRadPose. Except for its small sample, the toolbox contains no data: download each dataset from its authors and follow its licence.
+Start with mmRadPose. Except for its small sample, the toolbox contains no data: download the data from the authors and follow the licence.
 
 ---
 
@@ -46,37 +44,9 @@ With `k_frames=9`, `rad` gets a leading axis with the last nine frames.
 
 ---
 
-## HuPR
-
-Two TI IWR1843BOOST radars, one horizontal and one vertical. Licence and access: request the data on [Hugging Face](https://huggingface.co/datasets/nirajpkini/HuPR); code in the [HuPR repository](https://github.com/robert80203/HuPR-A-Benchmark-for-Human-Pose-Estimation-Using-Millimeter-Wave-Radar).
-
-After the preprocessing of that repository, the files are heatmaps:
-
-```
-data/HuPR/
-├── single_1/
-│   ├── hori/000000000.npy   # complex, (16 Doppler, 64 range, 64 azimuth, 8 elevation)
-│   └── vert/000000000.npy
-├── single_2/
-└── hrnet_annot_{train,val,test}.json
-```
-
-Look at them with the demos, see [HuPR heatmaps](MmWave_Fundamentals.md#8-hupr-heatmaps). To train a model, convert them with `radarhpe.basics.to_rad_magnitude` and save them in one of the layouts below. The published labels are 2D keypoints, so 3D joints have to come from another source.
-
----
-
-## XRF55 and MMVR
-
-- **XRF55**: [repository](https://github.com/aiotgroup/XRF55-repo) with download links; range-angle and range-Doppler maps.
-- **MMVR**: [paper](https://arxiv.org/abs/2406.10708) with links to the data; heatmaps from two views.
-
-There is no conversion script for them yet. Save your converted data in one of the layouts below.
-
----
-
 ## Layouts for your own data
 
-`create_dataset('hupr' | 'xrf55' | 'mmvr', root=..., split=...)` reads three layouts and recognises them by itself:
+`create_dataset('custom', root=..., split=...)` reads three layouts and recognises them by itself:
 
 ```
 <root>/train.npz                    # rad [N, 64, 64, 16] and joints [N, J, 3]
@@ -88,6 +58,6 @@ There is no conversion script for them yet. Save your converted data in one of t
 <root>/train/pose/000000.npy        # [J, 3], same file names
 ```
 
-The axes of `rad` are range, angle, Doppler. Joints are in mm, relative to the hips. Complex values are converted to their magnitude. `val` and `test` look the same.
+The axes of `rad` are range, angle, Doppler. Joints are in mm, relative to the hips. Complex values are converted to their magnitude. Heatmaps with the axes Doppler, range, azimuth, elevation become such a tensor with `radarhpe.basics.to_rad_magnitude`, see [heatmaps of other radars](MmWave_Fundamentals.md#8-heatmaps-of-other-radars). `val` and `test` look the same.
 
 These layouts do not mark where a recording starts, so `radarhpe.evaluate` treats a split as one sequence. For correct velocity metrics, add a method `recording_of(positions)` to your dataset class, as in `MMRadPoseDataset`.
