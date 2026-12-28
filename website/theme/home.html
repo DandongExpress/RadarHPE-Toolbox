@@ -4,6 +4,7 @@
 {% set colab = "https://colab.research.google.com/github/DandongExpress/RadarHPE-Toolbox/blob/main/notebooks/radar_to_pose.ipynb" %}
 {% set pulse = "https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation" %}
 {% set agile = "https://github.com/DandongExpress/Agile-MmWave-Hpe" %}
+{% set field = "https://github.com/DandongExpress/RadarFieldKit" %}
 <div class="home">
   <section class="hero">
     <div>
@@ -44,10 +45,11 @@
       </div>
       <div>
         <h3>Do your own research</h3>
-        <p>With a fair test and two published models to compare with.</p>
+        <p>With a fair test and published models to compare with.</p>
         <ol start="7">
           <li><a href="{{ 'tutorial/step-7/' | url }}">Write your own model</a></li>
           <li><a href="{{ 'tutorial/step-8/' | url }}">Compare with PULSE and Agile</a></li>
+          <li><a href="{{ 'tutorial/step-9/' | url }}">Take it into the field</a></li>
         </ol>
       </div>
     </div>
@@ -77,6 +79,18 @@
   title={Why Learn What Physics Already Knows? Realizing Agile mmWave-based Human Pose Estimation via Physics-Guided Preprocessing},
   author={Zheng, Shuntian and Li, Jiaqi and Ni, Minzhe and Lu, Xiaoman and Guan, Yu},
   journal={arXiv preprint arXiv:2603.08236},
+  year={2026}
+}</code></pre>
+      </article>
+      <article>
+        <h3>RadarFieldKit <span>for the field</span></h3>
+        <p>Our engineering project: human sensing in real rooms, made as easy to deploy as possible, on affordable hardware such as a Raspberry Pi and without a GPU. RadarFieldKit reads only a bounded part of the signal around the person, knows its worst-case time before a frame arrives, and picks the most accurate profile that fits the deadline.</p>
+        <p class="links"><a href="https://arxiv.org/abs/2608.14176">Paper</a> <a href="{{ field }}">Code</a> <a href="{{ field }}/blob/main/docs/raspberry_pi.md">Raspberry Pi</a> <a href="{{ 'models/#radarfieldkit' | url }}">Use it in Python</a></p>
+        <h4>Cite RadarFieldKit</h4>
+        <pre><code>@article{zheng2026prism,
+  title={Physics-Bounded mmWave Sensing for Schedulable, Privacy-Preserving Human Pose Estimation},
+  author={Zheng, Shuntian and He, Hongyang and Li, Jiaqi and Lu, Xiaoman and Kim, Doeon and Choi, Jae-Ho and Zeng, Jin and He, Shuai and Guan, Yu},
+  journal={arXiv preprint arXiv:2608.14176},
   year={2026}
 }</code></pre>
       </article>

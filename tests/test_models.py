@@ -164,3 +164,23 @@ def test_weights_from_hugging_face(tmp_path, monkeypatch):
     assert torch.equal(loaded.head[1].weight, model.head[1].weight)
     with pytest.raises(ValueError, match='only for: simple_cnn'):
         radarhpe.create_model('pulse_1f', pretrained='somebody/some-model')
+
+
+def test_radarfieldkit_frame_by_frame_and_its_weights(tmp_path, sample):
+    from radarhpe.archs.radarfieldkit import PROFILES
+    torch.manual_seed(0)
+    model = radarhpe.create_model('radarfieldkit', profile='light')
+    radar, _ = sample.load(range(60, 63))
+    poses = model.predict(model.to_rad(radar))
+    assert poses.shape == (3, 26, 3)
+    assert torch.allclose(poses[1:2], model.predict(radar[1:2]), atol=1e-2)
+    empty = model.predict(torch.zeros_like(radar[:1]))  # nobody there: the average pose
+    assert torch.equal(empty[0], model.weights['mean'])
+
+    weights = {k.replace('/', '.'): v.numpy() for k, v in model.weights.items()}
+    np.savez(tmp_path / 'net.npz', profile=np.float32(1), **weights)
+    loaded = radarhpe.create_model('radarfieldkit', pretrained=str(tmp_path / 'net.npz'))
+    assert loaded.profile == PROFILES[1].name.lower() == 'light'
+    assert torch.equal(loaded.predict(radar), poses)
+    with pytest.raises(ValueError, match='ultra-precise'):
+        radarhpe.create_model('radarfieldkit', profile='fast')

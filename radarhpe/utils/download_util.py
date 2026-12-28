@@ -43,7 +43,7 @@ def model_registry() -> dict:
 
 def saved_options(source: Union[str, Path]) -> dict:
     """Model options stored in a checkpoint of ``train.py``; empty for all other weights."""
-    if not Path(source).is_file():
+    if not Path(source).is_file() or str(source).endswith('.npz'):
         return {}
     import torch
     checkpoint = torch.load(source, map_location='cpu', weights_only=True)
@@ -64,7 +64,7 @@ def resolve_weights(model: str, source: Union[bool, str, Path]) -> Path:
         entry = released[source]
         return download(entry['url'], CACHE_DIR / 'weights' / entry['url'].rsplit('/', 1)[1], entry['sha256'])
     source = str(source)
-    if source.count('/') != 1 or source.endswith(('.pt', '.pth')):
+    if source.count('/') != 1 or source.endswith(('.pt', '.pth', '.npz')):
         names = ', '.join(released) or 'none'
         raise FileNotFoundError(f"no file '{source}'. Released weights of '{model}': {names}")
     try:

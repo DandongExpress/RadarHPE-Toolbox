@@ -1,6 +1,6 @@
 # From radar signal to human pose, step by step
 
-This tutorial starts with the raw signal of a real radar and ends with your own model, compared with PULSE (ICML 2026) and Agile (ICME 2026). You do not need to know anything about radar. Basic Python is enough for steps 1 to 5; steps 6 to 8 also use PyTorch.
+This tutorial starts with the raw signal of a real radar and ends with your own model, compared with PULSE (ICML 2026) and Agile (ICME 2026), and with a system for small computers in the field. You do not need to know anything about radar. Basic Python is enough for steps 1 to 5; steps 6 to 8 also use PyTorch. Step 9 needs only step 3 and can be done at any time.
 
 | Step | What you do | You need |
 |---|---|---|
@@ -13,6 +13,7 @@ This tutorial starts with the raw signal of a real radar and ends with your own 
 | [6](#step-6-train-your-first-network) | Train a small network | a GPU is useful |
 | [7](#step-7-write-your-own-model) | Write your own model | |
 | [8](#step-8-compare-and-improve) | Compare it with PULSE and Agile, and improve it | |
+| [9](#step-9-take-it-into-the-field) | Meet a deadline for every frame, on your PC and on a Raspberry Pi | any computer |
 
 Steps 1 to 4 use a small sample of real recordings that comes with the toolbox. The same four steps are also in a [notebook](../notebooks/radar_to_pose.ipynb) that runs in the browser, without any installation: [open it in Colab](https://colab.research.google.com/github/DandongExpress/RadarHPE-Toolbox/blob/main/notebooks/radar_to_pose.ipynb).
 
@@ -36,7 +37,7 @@ Check that it works:
 python -m radarhpe.inference --list
 ```
 
-It prints the names of the models: `agile_hpe`, `pulse_1f`, `pulse_kf` and `simple_cnn`.
+It prints the names of the models: `agile_hpe`, `radarfieldkit`, `pulse_1f`, `pulse_kf` and `simple_cnn`.
 
 All commands below are run in the folder `RadarHPE-Toolbox`. If you open a new terminal later, go to this folder and run the `activate` line again.
 
@@ -151,14 +152,31 @@ model = radarhpe.create_model('agile_hpe', pretrained=True, motion_filter=True)
 predicted, true = radarhpe.predict(model, radarhpe.load_sample())[1]
 ```
 
-The other steps work with both models: write `agile_hpe` where you see `pulse_1f`.
+### A third model: RadarFieldKit
+
+[RadarFieldKit](https://github.com/DandongExpress/RadarFieldKit) is more of an engineering project than the other two. It is not mainly about a better number: it puts our experience from these projects into a system that makes it as easy as possible to use a radar in a real place, with affordable hardware such as a Raspberry Pi and without a GPU. Its question is: how much of the signal must be read, if every frame has to be ready in time?
+
+```bash
+python examples/demo_pose.py --model radarfieldkit --save outputs/field.gif
+```
+
+It first finds the moving person with fixed rules, then reads only the part of the signal around this person. There are five **profiles**, from `ultra-light` (reads the least, is the fastest) to `ultra-precise` (reads the most, is the most accurate). Compare two of them:
+
+```bash
+python examples/demo_pose.py --model radarfieldkit --weights ultra-light --save outputs/field_light.gif
+python examples/demo_pose.py --model radarfieldkit --weights ultra-precise --save outputs/field_precise.gif
+```
+
+Without `--weights`, the profile in the middle (`balanced`) is used. How to choose a profile for a deadline is the topic of [step 9](#step-9-take-it-into-the-field). See the [paper](https://arxiv.org/abs/2608.14176), where the method is called PRISM.
+
+The other steps work with all three: write `agile_hpe` or `radarfieldkit` where you see `pulse_1f`.
 
 ---
 
 ## Step 4: Measure how good a pose is
 
 ```bash
-python eval.py --sample --models pulse_1f pulse_kf agile_hpe
+python eval.py --sample --models pulse_1f pulse_kf agile_hpe radarfieldkit
 ```
 
 This prints a table with four metrics:
@@ -172,7 +190,7 @@ This prints a table with four metrics:
 
 Two warnings that save you time later:
 
-- **One metric is not enough.** A network that always predicts the same average pose has an AKV of 0, a low MPJVE when the person hardly moves, and is useless. Always read the velocity metrics together with MPJPE. AKV has no fixed best value: jitter raises it, too much smoothing lowers it. Compare it with the AKV of the true motion, which `eval.py` prints as well. `agile_hpe` is a good example: without its motion filter, every frame is predicted on its own. MPJPE does not show the trembling, MPJVE and AKV do.
+- **One metric is not enough.** A network that always predicts the same average pose has an AKV of 0, a low MPJVE when the person hardly moves, and is useless. Always read the velocity metrics together with MPJPE. AKV has no fixed best value: jitter raises it, too much smoothing lowers it. Compare it with the AKV of the true motion, which `eval.py` prints as well. `agile_hpe` and `radarfieldkit` are good examples: without a motion filter, every frame is predicted on its own. MPJPE does not show the trembling, MPJVE and AKV do.
 - **The sample is only for practice.** It has two recordings. Which model is better can only be answered on the whole test set, in the next step.
 
 The metrics are a few lines each in [`radarhpe/metrics/pose_metrics.py`](../radarhpe/metrics/pose_metrics.py). You can use them for any prediction:
@@ -207,10 +225,10 @@ print('always the first pose:', mpjpe(true[:1], true).item(), 'mm')
 3. Test the released models on the test people:
 
     ```bash
-    python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf agile_hpe
+    python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf agile_hpe radarfieldkit
     ```
 
-    This takes a few minutes, mostly for reading 11 GB from the disk.
+    This takes a few minutes, mostly for reading 11 GB from the disk. `radarfieldkit` works through the frames one by one on the CPU and needs a few minutes more.
 
 The first line of the table is the *average pose*: a "model" that ignores the radar. Every useful model must be clearly better.
 
@@ -296,7 +314,7 @@ A model that needs several frames sets `k_frames`, for example `k_frames = 9`. I
 
 ## Step 8: Compare and improve
 
-You now have everything for a small research project: a dataset, a fair test, a simple baseline and two published models. Some questions to start with:
+You now have everything for a small research project: a dataset, a fair test, a simple baseline and published models to compare with. Some questions to start with:
 
 - **How much does the movement help?** Average the 16 Doppler bands in `forward` (`rad = rad.mean(-1, keepdim=True).expand_as(rad)`) and train again. What happens to MPJPE, and what to MPJVE?
 - **Which exercises are difficult?** Look at the error for each recording: `radarhpe.predict` returns one pair per recording, and `describe` in `radarhpe.data.mmradpose_dataset` gives the name of the exercise.
@@ -304,11 +322,44 @@ You now have everything for a small research project: a dataset, a fair test, a 
 - **What does the gate of PULSE do?** The [PULSE repository](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) can train PULSE without the gate, without the local attention or without Doppler.
 - **How much has to be learned?** Agile replaces the first layers by fixed rules. Try some of them in front of your own network. The [Agile repository](https://github.com/DandongExpress/Agile-MmWave-Hpe) trains Agile in one or two minutes on an RTX 4090, so many experiments fit into one afternoon.
 - **What should the network read?** [PPPR](https://github.com/DandongExpress/PPPR) replaces the radar tensor by one Gaussian per joint. A [notebook](https://colab.research.google.com/github/DandongExpress/PPPR/blob/main/notebooks/heatmap_to_pppr.ipynb) computes it for the sample of this tutorial, without a GPU.
+- **How much of the signal is needed?** Compare the five profiles of RadarFieldKit: `python eval.py --root data/mmradpose_prepared --models radarfieldkit=ultra-light radarfieldkit=balanced radarfieldkit=ultra-precise`. Which exercises suffer most from reading less?
 - **Does simulated data help?** [VideoRadarSim](https://github.com/DandongExpress/VideoRadarSim) simulates the radar signal of a moving person, from a built-in movement or from your own video. `videoradar dataset` writes recordings that this toolbox opens. Change the radar or the room and watch the heatmap.
 
 Use the validation person (`--split val`) for all decisions and the test people only once at the end. Train each variant with several seeds (`--set train.seed=1`), because small differences are often chance.
 
 If you have a model that others should know, open a [pull request](Instruction.md).
+
+---
+
+## Step 9: Take it into the field
+
+So far, only the error counted. A device in a room has a second problem: **time**. The radar sends a new frame every few dozen milliseconds. If the pose is late, it is useless, and a fast *average* does not help the frames that take longer.
+
+[RadarFieldKit](https://github.com/DandongExpress/RadarFieldKit) therefore works with a **worst-case bound**: a time that no frame should exceed. It knows this bound for each of its five profiles before a frame arrives, and picks the most accurate profile that fits the deadline. You can watch this on your PC. No GPU and no radar is needed:
+
+```bash
+cd ..
+git clone https://github.com/DandongExpress/RadarFieldKit.git
+cd RadarFieldKit
+pip install -r requirements.txt
+python timing.py
+```
+
+`timing.py` measures your computer. The first table has one line per profile: the *bound*, and the times that were really measured. The bounds are far above the average. This is the price for being on time.
+
+Now give it a deadline in milliseconds. The recorded frames arrive one by one, 15 per second, as from a radar:
+
+```bash
+python demo.py --deadline 100 --realtime
+```
+
+The last line shows the chosen profile, the longest time, and how many frames were late.
+
+**Try this.** Write down the bounds of `timing.py`. Predict the profile for a deadline between two of them, then check with `demo.py`. What happens when the deadline is shorter than the smallest bound?
+
+`timing.py` prints a second and a third table. They show *why* the time can be bounded: the sums over boxes of the signal always cost the same, however large the box is, while the usual sliding window gets slower with every step.
+
+**On a Raspberry Pi.** The same commands work there, without PyTorch. The [guide](https://github.com/DandongExpress/RadarFieldKit/blob/main/docs/raspberry_pi.md) starts with an empty card and Raspberry Pi OS, and explains how to keep the timing steady, how to measure the bounds of your device, how to bring your own trained network, and where a radar is connected.
 
 ---
 

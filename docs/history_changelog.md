@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- `radarfieldkit` is the system of the [RadarFieldKit repository](https://github.com/DandongExpress/RadarFieldKit), made for sensing in the field, with its released weights, in five profiles from `ultra-light` to `ultra-precise`. It runs on the CPU.
+- Tutorial: a third model in step 3, and a new [step 9](Tutorials.md#step-9-take-it-into-the-field) about deadlines and the Raspberry Pi.
+
 ## 0.2.0
 
 **PULSE and Agile are integrated**

@@ -52,6 +52,29 @@ agile_hpe:
       url: https://github.com/DandongExpress/Agile-MmWave-Hpe/raw/main/checkpoints/Agile-1F_mmRadPose_26j_test-p1p2p12_ep20_seed2.pt
       sha256: 4c2d073ba0af488f1bcdf7f0240adcaeb7cdef41c1c5d565bab7500124f017dd
 
+radarfieldkit:
+  display_name: "RadarFieldKit"
+  paper: "Physics-Bounded mmWave Sensing for Schedulable, Privacy-Preserving Human Pose Estimation, arXiv preprint"
+  arxiv: "2608.14176"
+  repository: https://github.com/DandongExpress/RadarFieldKit
+  datasets: [mmRadPose]
+  checkpoints:
+    balanced:
+      url: https://github.com/DandongExpress/RadarFieldKit/releases/download/v1.0/RadarFieldKit_person_seed0_2_balanced.npz
+      sha256: 2b42c570019816fbe7db1378e3ae46bf6db7f56b35f3c441db627d05995f385b
+    ultra-light:
+      url: https://github.com/DandongExpress/RadarFieldKit/releases/download/v1.0/RadarFieldKit_person_seed0_0_ultra-light.npz
+      sha256: fbe6c21815b8adbebc17c6f1f10c96df8c3a337a383250d991f1f6ff91350757
+    light:
+      url: https://github.com/DandongExpress/RadarFieldKit/releases/download/v1.0/RadarFieldKit_person_seed0_1_light.npz
+      sha256: 2ab03a630df067c5dc2d88245c250cd2385670f81a0812cd2d87e4c41938e6a9
+    precise:
+      url: https://github.com/DandongExpress/RadarFieldKit/releases/download/v1.0/RadarFieldKit_person_seed0_3_precise.npz
+      sha256: c2cacb663053d587b786a3e66acf3d3e011682c43bef76ee58a836f0e29e7ef9
+    ultra-precise:
+      url: https://github.com/DandongExpress/RadarFieldKit/releases/download/v1.0/RadarFieldKit_person_seed0_4_ultra-precise.npz
+      sha256: 57c6b8082e7c86a3a28fc5a0102796f5fb2578653484cbb35222ddb0c8846ef2
+
 simple_cnn:
   display_name: "Small CNN to start from"
   paper: "none (example of this toolbox)"

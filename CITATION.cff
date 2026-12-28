@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: >-
   If you use the tutorial, the toolbox or PULSE, please cite the PULSE paper.
   If you use another model, such as Agile, please cite its paper as well.
-version: 0.2.0
+version: 0.3.0
 title: "RadarHPE-Toolbox: mmWave Radar Human Pose Estimation, Step by Step"
 type: software
 authors:
@@ -43,6 +43,29 @@ references:
         given-names: Yu
     year: 2026
     journal: "arXiv preprint arXiv:2603.08236"
+  - type: article
+    title: "Physics-Bounded mmWave Sensing for Schedulable, Privacy-Preserving Human Pose Estimation"
+    authors:
+      - family-names: Zheng
+        given-names: Shuntian
+      - family-names: He
+        given-names: Hongyang
+      - family-names: Li
+        given-names: Jiaqi
+      - family-names: Lu
+        given-names: Xiaoman
+      - family-names: Kim
+        given-names: Doeon
+      - family-names: Choi
+        given-names: Jae-Ho
+      - family-names: Zeng
+        given-names: Jin
+      - family-names: He
+        given-names: Shuai
+      - family-names: Guan
+        given-names: Yu
+    year: 2026
+    journal: "arXiv preprint arXiv:2608.14176"
   - type: article
     title: "Person Parametric Physics-informed Representation for mmWave-based Human Pose Estimation"
     authors:

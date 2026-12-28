@@ -4,7 +4,7 @@
 
 **Learn the signal. Train the model. Benchmark fairly. Contribute your method.**
 
-RadarHPE-Toolbox takes you from the raw signal of a **millimetre-wave (mmWave) radar** to a **3D human pose**. Newcomers follow a [step-by-step tutorial](https://dandongexpress.github.io/RadarHPE-Toolbox/) with real data. Researchers get data preparation, a fair split, metrics and released models such as [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) (ICML 2026) and [Agile](https://github.com/DandongExpress/Agile-MmWave-Hpe) (ICME 2026) behind one interface.
+RadarHPE-Toolbox takes you from the raw signal of a **millimetre-wave (mmWave) radar** to a **3D human pose**. Newcomers follow a [step-by-step tutorial](https://dandongexpress.github.io/RadarHPE-Toolbox/) with real data. Researchers get data preparation, a fair split, metrics and released models such as [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) (ICML 2026), [Agile](https://github.com/DandongExpress/Agile-MmWave-Hpe) (ICME 2026) and [RadarFieldKit](https://github.com/DandongExpress/RadarFieldKit) (for use in the field) behind one interface.
 
 <p align="center">
   <img src="docs/assets/step3_pose.gif" alt="Radar signal, point cloud, and the pose predicted by PULSE next to motion capture" width="92%"/>
@@ -58,6 +58,7 @@ The first shows how a raw radar signal becomes a map of distance and velocity, t
 | 3 | [Fundamentals](docs/MmWave_Fundamentals.md) | the formulas behind it |
 | 4 | [Tutorial, steps 5 and 6](docs/Tutorials.md#step-5-get-the-full-dataset) | how to get the full dataset and train a first network |
 | 5 | [Tutorial, steps 7 and 8](docs/Tutorials.md#step-7-write-your-own-model) | how to write your own model, compare it with PULSE and Agile, and improve it |
+| 6 | [Tutorial, step 9](docs/Tutorials.md#step-9-take-it-into-the-field) | how to meet a deadline for every frame, on your PC and on a Raspberry Pi |
 
 ---
 
@@ -75,7 +76,7 @@ print(radarhpe.evaluate(model, sample))                     # MPJPE, PA-MPJPE, M
 Compare models on the full test set ([preparation](docs/Dataset_Preparation.md#mmradpose)):
 
 ```bash
-python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf agile_hpe
+python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf agile_hpe radarfieldkit
 ```
 
 ---
@@ -87,6 +88,7 @@ python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf agile_h
 | `pulse_1f` | [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation), single frame ([ICML 2026](https://arxiv.org/abs/2605.13233)) | released |
 | `pulse_kf` | PULSE, window of 9 frames | released |
 | `agile_hpe` | [Agile mmWave HPE](https://github.com/DandongExpress/Agile-MmWave-Hpe), fixed physics-guided front end and a small regressor ([ICME 2026](https://arxiv.org/abs/2603.08236)) | released |
+| `radarfieldkit` | [RadarFieldKit](https://github.com/DandongExpress/RadarFieldKit), human sensing in the field, with affordable hardware and no GPU: five profiles with a bounded time per frame ([arXiv](https://arxiv.org/abs/2608.14176)) | released |
 | `simple_cnn` | a small network to start from | train it in a few minutes |
 
 The weights are also on Hugging Face: [PULSE](https://huggingface.co/shuntian-zheng/PULSE-mmWave-HPE), [Agile](https://huggingface.co/shuntian-zheng/Agile-mmWave-HPE). Details: [docs/ModelCard.md](docs/ModelCard.md). Not in the toolbox yet: [PPPR](https://github.com/DandongExpress/PPPR) ([IMWUT / UbiComp 2026](https://arxiv.org/abs/2512.23054), [interactive demo](https://dandongexpress.github.io/PPPR/)).
@@ -185,6 +187,17 @@ If you use Agile (`agile_hpe`):
   title={Why Learn What Physics Already Knows? Realizing Agile mmWave-based Human Pose Estimation via Physics-Guided Preprocessing},
   author={Zheng, Shuntian and Li, Jiaqi and Ni, Minzhe and Lu, Xiaoman and Guan, Yu},
   journal={arXiv preprint arXiv:2603.08236},
+  year={2026}
+}
+```
+
+If you use RadarFieldKit (`radarfieldkit`):
+
+```bibtex
+@article{zheng2026prism,
+  title={Physics-Bounded mmWave Sensing for Schedulable, Privacy-Preserving Human Pose Estimation},
+  author={Zheng, Shuntian and He, Hongyang and Li, Jiaqi and Lu, Xiaoman and Kim, Doeon and Choi, Jae-Ho and Zeng, Jin and He, Shuai and Guan, Yu},
+  journal={arXiv preprint arXiv:2608.14176},
   year={2026}
 }
 ```
