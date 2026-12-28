@@ -200,20 +200,7 @@ If you use PPPR:
 }
 ```
 
-The sample data and the full dataset are the work of the mmRadPose authors. Please cite them, too, if you use the data:
-
-```bibtex
-@article{engel2025mmradpose,
-  title={Advanced Millimeter Wave Radar-Based Human Pose Estimation Enabled by a Deep Learning Neural Network Trained With Optical Motion Capture Ground Truth Data},
-  author={Engel, Lukas and Mueller, Jonas and Feria Rendon, Eduardo Javier and Dorschky, Eva and Krauss, Daniel and Ullmann, Ingrid and Eskofier, Bjoern M. and Vossiek, Martin},
-  journal={IEEE Journal of Microwaves},
-  volume={5},
-  number={2},
-  pages={373--387},
-  year={2025},
-  doi={10.1109/JMW.2025.3535525}
-}
-```
+ 
 
 ## License
 
