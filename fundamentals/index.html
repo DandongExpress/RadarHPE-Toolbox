@@ -915,10 +915,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#8-hupr-heatmaps" class="md-nav__link">
+  <a href="#8-heatmaps-of-other-radars" class="md-nav__link">
     <span class="md-ellipsis">
       
-        8. HuPR heatmaps
+        8. Heatmaps of other radars
       
     </span>
   </a>
@@ -1246,10 +1246,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#8-hupr-heatmaps" class="md-nav__link">
+  <a href="#8-heatmaps-of-other-radars" class="md-nav__link">
     <span class="md-ellipsis">
       
-        8. HuPR heatmaps
+        8. Heatmaps of other radars
       
     </span>
   </a>
@@ -1286,7 +1286,7 @@
 
 <h1 id="mmwave-radar-fundamentals">mmWave radar fundamentals<a class="headerlink" href="#mmwave-radar-fundamentals" title="Permanent link">&para;</a></h1>
 <p>How a radar signal becomes a heatmap and a point cloud: the ideas, the formulas, and the function of the toolbox for each step. You can read this page next to steps 1 and 2 of the <a href="../tutorial/">tutorial</a>, or later, when you want to know why something works.</p>
-<p>The examples use <strong>mmRadPose</strong> (Texas Instruments IWR6843AOP radar), because a sample of it comes with the toolbox. The last section explains the format of <strong>HuPR</strong> (two IWR1843 radars).</p>
+<p>The examples use <strong>mmRadPose</strong> (Texas Instruments IWR6843AOP radar), because a sample of it comes with the toolbox. The last section is about heatmaps of other radars.</p>
 <hr />
 <h2 id="1-why-radar-for-human-sensing">1. Why radar for human sensing?<a class="headerlink" href="#1-why-radar-for-human-sensing" title="Permanent link">&para;</a></h2>
 <p>Millimetre-wave (mmWave) radar works at 60 GHz or at 76 to 81 GHz, where a wavelength is about 4 to 5 mm. Therefore</p>
@@ -1430,8 +1430,8 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s1">'rad'</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">item</span><span class="p">[</span><span class="s1">'pose'</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>   <span class="c1"># (64, 64, 16) and (26, 3)</span>
 </code></pre></div>
 <hr />
-<h2 id="8-hupr-heatmaps">8. HuPR heatmaps<a class="headerlink" href="#8-hupr-heatmaps" title="Permanent link">&para;</a></h2>
-<p><a href="https://github.com/robert80203/HuPR-A-Benchmark-for-Human-Pose-Estimation-Using-Millimeter-Wave-Radar">HuPR</a> uses two radars, one of them rotated by 90°, so that one measures azimuth well (<code>hori</code>) and the other elevation (<code>vert</code>). After the preprocessing of the HuPR repository, each frame is a complex array of the shape <code>(16 Doppler, 64 range, 64 azimuth, 8 elevation)</code>.</p>
+<h2 id="8-heatmaps-of-other-radars">8. Heatmaps of other radars<a class="headerlink" href="#8-heatmaps-of-other-radars" title="Permanent link">&para;</a></h2>
+<p>Some setups use two radars, one of them rotated by 90°, so that one measures azimuth well (<code>hori</code>) and the other elevation (<code>vert</code>). The functions below read complex heatmaps of one radar, for example with the shape <code>(16 Doppler, 64 range, 64 azimuth, 8 elevation)</code>.</p>
 <table>
 <thead>
 <tr>
@@ -1462,17 +1462,16 @@
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>examples/demo_heatmap.py<span class="w"> </span>--input<span class="w"> </span>data/HuPR/single_1/hori/000000000.npy<span class="w"> </span>--save<span class="w"> </span>outputs/hupr.png
-python<span class="w"> </span>examples/demo_cfar_pointcloud.py<span class="w"> </span>--hori<span class="w"> </span>data/HuPR/single_1/hori/000000000.npy<span class="w"> </span>--vert<span class="w"> </span>data/HuPR/single_1/vert/000000000.npy<span class="w"> </span>--save<span class="w"> </span>outputs/hupr_points.png
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>examples/demo_heatmap.py<span class="w"> </span>--input<span class="w"> </span>data/two_radars/hori/000000000.npy<span class="w"> </span>--save<span class="w"> </span>outputs/heatmap.png
+python<span class="w"> </span>examples/demo_cfar_pointcloud.py<span class="w"> </span>--hori<span class="w"> </span>data/two_radars/hori/000000000.npy<span class="w"> </span>--vert<span class="w"> </span>data/two_radars/vert/000000000.npy<span class="w"> </span>--save<span class="w"> </span>outputs/points.png
 </code></pre></div>
-<p>Without the dataset, <code>synthesize_hupr_frame()</code> returns an artificial frame in the same format.</p>
+<p>Without such data, <code>synthesize_frame()</code> returns an artificial frame in the same format.</p>
 <hr />
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Texas Instruments, <em>The fundamentals of millimeter wave radar sensors</em> (<a href="https://www.ti.com/lit/pdf/spyy005">PDF</a>), and the <a href="https://dev.ti.com/tirex/explore/node?node=A__ABXnTSsO03lbOuTTMnyueg__RADAR-ACADEMY__GwxShWe__LATEST">TI Radar Academy</a>.</li>
 <li>M. A. Richards, <em>Fundamentals of Radar Signal Processing</em>, the chapter on CFAR detection.</li>
-<li>L. Engel et al., <em>Advanced Millimeter Wave Radar-Based Human Pose Estimation Enabled by a Deep Learning Neural Network Trained With Optical Motion Capture Ground Truth Data</em>, IEEE Journal of Microwaves, 2025 (<a href="https://doi.org/10.1109/JMW.2025.3535525">paper</a>, <a href="https://zenodo.org/records/14738837">dataset</a>).</li>
-<li>S.-P. Lee et al., <em>HuPR: A Benchmark for Human Pose Estimation Using Millimeter Wave Radar</em>, WACV 2023 (<a href="https://arxiv.org/abs/2210.12564">paper</a>).</li>
+<li>mmRadPose: <a href="https://doi.org/10.1109/JMW.2025.3535525">paper</a>, <a href="https://zenodo.org/records/14738837">dataset</a>.</li>
 </ol>
 
 

@@ -954,28 +954,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hupr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        HuPR
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#xrf55-and-mmvr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        XRF55 and MMVR
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#layouts-for-your-own-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1096,28 +1074,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hupr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        HuPR
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#xrf55-and-mmvr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        XRF55 and MMVR
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#layouts-for-your-own-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1161,23 +1117,13 @@
 <td>sample included, preparation script, split, released PULSE, Agile and RadarFieldKit weights</td>
 </tr>
 <tr>
-<td><a href="#hupr">HuPR</a></td>
-<td><code>'hupr'</code></td>
-<td>heatmap tools and plots; training data after your own conversion</td>
-</tr>
-<tr>
-<td><a href="#xrf55-and-mmvr">XRF55</a></td>
-<td><code>'xrf55'</code></td>
-<td>after your own conversion</td>
-</tr>
-<tr>
-<td><a href="#xrf55-and-mmvr">MMVR</a></td>
-<td><code>'mmvr'</code></td>
-<td>after your own conversion</td>
+<td><a href="#layouts-for-your-own-data">Your own recordings</a></td>
+<td><code>'custom'</code></td>
+<td>after conversion to one of three simple layouts</td>
 </tr>
 </tbody>
 </table>
-<p>Start with mmRadPose. Except for its small sample, the toolbox contains no data: download each dataset from its authors and follow its licence.</p>
+<p>Start with mmRadPose. Except for its small sample, the toolbox contains no data: download the data from the authors and follow the licence.</p>
 <hr />
 <h2 id="mmradpose">mmRadPose<a class="headerlink" href="#mmradpose" title="Permanent link">&para;</a></h2>
 <p>12 people, 12 exercises, three orientations to the radar (0°, 45°, 90°), 26 joints from motion capture. Radar: TI IWR6843AOP, 60 GHz. Licence: CC BY-SA 4.0.</p>
@@ -1200,27 +1146,8 @@ python<span class="w"> </span>-m<span class="w"> </span>radarhpe.data.prepare_mm
 <p><strong>Split.</strong> By person: participants 1, 2 and 12 for testing, 3 for validation, the other eight for training. It is the split of the released weights. If you change it (<code>test_people</code>, <code>val_people</code>), these weights have seen some of your test people.</p>
 <p><strong>Axes of the joints.</strong> Room coordinates: <span class="arithmatex">\(x\)</span> to the right (seen from the radar), <span class="arithmatex">\(y\)</span> away from the radar, <span class="arithmatex">\(z\)</span> up. The names of the joints and the bones are <code>JOINTS</code> and <code>BONES</code> in <a href="https://github.com/DandongExpress/RadarHPE-Toolbox/blob/main/radarhpe/data/mmradpose_dataset.py"><code>radarhpe/data/mmradpose_dataset.py</code></a>.</p>
 <hr />
-<h2 id="hupr">HuPR<a class="headerlink" href="#hupr" title="Permanent link">&para;</a></h2>
-<p>Two TI IWR1843BOOST radars, one horizontal and one vertical. Licence and access: request the data on <a href="https://huggingface.co/datasets/nirajpkini/HuPR">Hugging Face</a>; code in the <a href="https://github.com/robert80203/HuPR-A-Benchmark-for-Human-Pose-Estimation-Using-Millimeter-Wave-Radar">HuPR repository</a>.</p>
-<p>After the preprocessing of that repository, the files are heatmaps:</p>
-<div class="highlight"><pre><span></span><code>data/HuPR/
-├── single_1/
-│   ├── hori/000000000.npy   # complex, (16 Doppler, 64 range, 64 azimuth, 8 elevation)
-│   └── vert/000000000.npy
-├── single_2/
-└── hrnet_annot_{train,val,test}.json
-</code></pre></div>
-<p>Look at them with the demos, see <a href="../fundamentals/#8-hupr-heatmaps">HuPR heatmaps</a>. To train a model, convert them with <code>radarhpe.basics.to_rad_magnitude</code> and save them in one of the layouts below. The published labels are 2D keypoints, so 3D joints have to come from another source.</p>
-<hr />
-<h2 id="xrf55-and-mmvr">XRF55 and MMVR<a class="headerlink" href="#xrf55-and-mmvr" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>XRF55</strong>: <a href="https://github.com/aiotgroup/XRF55-repo">repository</a> with download links; range-angle and range-Doppler maps.</li>
-<li><strong>MMVR</strong>: <a href="https://arxiv.org/abs/2406.10708">paper</a> with links to the data; heatmaps from two views.</li>
-</ul>
-<p>There is no conversion script for them yet. Save your converted data in one of the layouts below.</p>
-<hr />
 <h2 id="layouts-for-your-own-data">Layouts for your own data<a class="headerlink" href="#layouts-for-your-own-data" title="Permanent link">&para;</a></h2>
-<p><code>create_dataset('hupr' | 'xrf55' | 'mmvr', root=..., split=...)</code> reads three layouts and recognises them by itself:</p>
+<p><code>create_dataset('custom', root=..., split=...)</code> reads three layouts and recognises them by itself:</p>
 <div class="highlight"><pre><span></span><code>&lt;root&gt;/train.npz                    # rad [N, 64, 64, 16] and joints [N, J, 3]
 
 &lt;root&gt;/train/seq_0000/rad.npy       # [T, 64, 64, 16], one folder per recording
@@ -1229,7 +1156,7 @@ python<span class="w"> </span>-m<span class="w"> </span>radarhpe.data.prepare_mm
 &lt;root&gt;/train/rad/000000.npy         # [64, 64, 16]
 &lt;root&gt;/train/pose/000000.npy        # [J, 3], same file names
 </code></pre></div>
-<p>The axes of <code>rad</code> are range, angle, Doppler. Joints are in mm, relative to the hips. Complex values are converted to their magnitude. <code>val</code> and <code>test</code> look the same.</p>
+<p>The axes of <code>rad</code> are range, angle, Doppler. Joints are in mm, relative to the hips. Complex values are converted to their magnitude. Heatmaps with the axes Doppler, range, azimuth, elevation become such a tensor with <code>radarhpe.basics.to_rad_magnitude</code>, see <a href="../fundamentals/#8-heatmaps-of-other-radars">heatmaps of other radars</a>. <code>val</code> and <code>test</code> look the same.</p>
 <p>These layouts do not mark where a recording starts, so <code>radarhpe.evaluate</code> treats a split as one sequence. For correct velocity metrics, add a method <code>recording_of(positions)</code> to your dataset class, as in <code>MMRadPoseDataset</code>.</p>
 
 
