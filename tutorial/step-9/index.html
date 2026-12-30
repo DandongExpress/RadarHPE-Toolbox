@@ -1014,7 +1014,8 @@
 
 <h1 id="step-9-take-it-into-the-field">Step 9: Take it into the field<a class="headerlink" href="#step-9-take-it-into-the-field" title="Permanent link">&para;</a></h1>
 <p>So far, only the error counted. A device in a room has a second problem: <strong>time</strong>. The radar sends a new frame every few dozen milliseconds. If the pose is late, it is useless, and a fast <em>average</em> does not help the frames that take longer.</p>
-<p><a href="https://github.com/DandongExpress/RadarFieldKit">RadarFieldKit</a> therefore works with a <strong>worst-case bound</strong>: a time that no frame should exceed. It knows this bound for each of its five profiles before a frame arrives, and picks the most accurate profile that fits the deadline. You can watch this on your PC. No GPU and no radar is needed:</p>
+<p>This step is a first look at <a href="https://dandongexpress.github.io/RadarFieldKit/">RadarFieldKit</a>, our deployment kit for professional developers. You need no experience with devices to follow it, but the kit itself goes much further than this tutorial.</p>
+<p>RadarFieldKit works with a <strong>worst-case bound</strong>: a time that no frame should exceed. It knows this bound for each of its five profiles before a frame arrives, and picks the most accurate profile that fits the deadline. You can watch this on your PC. No GPU and no radar is needed:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>..
 git<span class="w"> </span>clone<span class="w"> </span>https://github.com/DandongExpress/RadarFieldKit.git
 <span class="nb">cd</span><span class="w"> </span>RadarFieldKit
@@ -1028,7 +1029,7 @@ python<span class="w"> </span>timing.py
 <p>The last line shows the chosen profile, the longest time, and how many frames were late.</p>
 <p><strong>Try this.</strong> Write down the bounds of <code>timing.py</code>. Predict the profile for a deadline between two of them, then check with <code>demo.py</code>. What happens when the deadline is shorter than the smallest bound?</p>
 <p><code>timing.py</code> prints a second and a third table. They show <em>why</em> the time can be bounded: the sums over boxes of the signal always cost the same, however large the box is, while the usual sliding window gets slower with every step.</p>
-<p><strong>On a Raspberry Pi.</strong> The same commands work there, without PyTorch. The <a href="https://github.com/DandongExpress/RadarFieldKit/blob/main/docs/raspberry_pi.md">guide</a> starts with an empty card and Raspberry Pi OS, and explains how to keep the timing steady, how to measure the bounds of your device, how to bring your own trained network, and where a radar is connected.</p>
+<p><strong>On a Raspberry Pi.</strong> The same commands work there, without PyTorch. The <a href="https://dandongexpress.github.io/RadarFieldKit/raspberry-pi.html">guide</a> starts with an empty card and Raspberry Pi OS, and explains how to keep the timing steady, how to measure the bounds of your device, how to bring your own trained network, how to connect a radar, and how to start everything at boot.</p>
 
 
 
