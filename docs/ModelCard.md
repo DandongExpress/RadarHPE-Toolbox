@@ -97,9 +97,9 @@ poses = model.predict(model.to_rad(radar))       # [60, 26, 3]
 
 ## RadarFieldKit
 
-*Physics-Bounded mmWave Sensing for Schedulable, Privacy-Preserving Human Pose Estimation*, preprint · [Paper](https://arxiv.org/abs/2608.14176) (the method is called PRISM there) · [Code](https://github.com/DandongExpress/RadarFieldKit)
+*Physics-Bounded mmWave Sensing for Schedulable, Privacy-Preserving Human Pose Estimation*, preprint · [Paper](https://arxiv.org/abs/2608.14176) (the method is called PRISM there) · [Code](https://github.com/DandongExpress/RadarFieldKit) · [Website](https://dandongexpress.github.io/RadarFieldKit/)
 
-An engineering project: its aim is to make it as easy as possible to use a radar in a real place, with affordable hardware, no GPU, and a known worst-case time for every frame. Fixed rules find the moving person, box sums read a bounded part of the signal around it, and a small network of linear layers gives the pose. Five profiles read more or less of the signal.
+This is the model of a deployment kit for professional developers. The other models on this page are made for learning and for comparison; RadarFieldKit is made for convenient use in a real place, with affordable hardware, no GPU, and a known worst-case time for every frame. Fixed rules find the moving person, box sums read a bounded part of the signal around it, and a small network of linear layers gives the pose. Five profiles read more or less of the signal.
 
 ```python
 import radarhpe
@@ -112,7 +112,7 @@ model = radarhpe.create_model('radarfieldkit', pretrained='ultra-precise')
 
 The model always runs on the CPU, one frame after the other, with the same NumPy code as on the device. If no person is found in a frame, it returns the average pose.
 
-**Training, timing and deadlines:** use the [RadarFieldKit repository](https://github.com/DandongExpress/RadarFieldKit). Its networks can be loaded here with `pretrained='path/to/2_balanced.npz', profile='balanced'`. It reads the same prepared data. Its [guide](https://github.com/DandongExpress/RadarFieldKit/blob/main/docs/raspberry_pi.md) explains how to run it on a Raspberry Pi.
+**Training, timing and deadlines:** use the [RadarFieldKit repository](https://github.com/DandongExpress/RadarFieldKit). Its networks can be loaded here with `pretrained='path/to/2_balanced.npz', profile='balanced'`. It reads the same prepared data. Its [guide](https://dandongexpress.github.io/RadarFieldKit/raspberry-pi.html) explains how to run it on a Raspberry Pi.
 
 ---
 

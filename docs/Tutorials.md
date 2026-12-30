@@ -154,7 +154,7 @@ predicted, true = radarhpe.predict(model, radarhpe.load_sample())[1]
 
 ### A third model: RadarFieldKit
 
-[RadarFieldKit](https://github.com/DandongExpress/RadarFieldKit) is more of an engineering project than the other two. It is not mainly about a better number: it puts our experience from these projects into a system that makes it as easy as possible to use a radar in a real place, with affordable hardware such as a Raspberry Pi and without a GPU. Its question is: how much of the signal must be read, if every frame has to be ready in time?
+[RadarFieldKit](https://dandongexpress.github.io/RadarFieldKit/) has another purpose than the other two. PULSE and Agile are models to learn from and to compare with. RadarFieldKit is a **deployment kit for professional developers**: besides the model, it contains a scheduler, timing tools and a guide for the device, so that a radar can be put to use in a real place conveniently, with affordable hardware such as a Raspberry Pi and without a GPU. Here you only try its model. Its question is: how much of the signal must be read, if every frame has to be ready in time?
 
 ```bash
 python examples/demo_pose.py --model radarfieldkit --save outputs/field.gif
@@ -335,7 +335,9 @@ If you have a model that others should know, open a [pull request](Instruction.m
 
 So far, only the error counted. A device in a room has a second problem: **time**. The radar sends a new frame every few dozen milliseconds. If the pose is late, it is useless, and a fast *average* does not help the frames that take longer.
 
-[RadarFieldKit](https://github.com/DandongExpress/RadarFieldKit) therefore works with a **worst-case bound**: a time that no frame should exceed. It knows this bound for each of its five profiles before a frame arrives, and picks the most accurate profile that fits the deadline. You can watch this on your PC. No GPU and no radar is needed:
+This step is a first look at [RadarFieldKit](https://dandongexpress.github.io/RadarFieldKit/), our deployment kit for professional developers. You need no experience with devices to follow it, but the kit itself goes much further than this tutorial.
+
+RadarFieldKit works with a **worst-case bound**: a time that no frame should exceed. It knows this bound for each of its five profiles before a frame arrives, and picks the most accurate profile that fits the deadline. You can watch this on your PC. No GPU and no radar is needed:
 
 ```bash
 cd ..
@@ -359,7 +361,7 @@ The last line shows the chosen profile, the longest time, and how many frames we
 
 `timing.py` prints a second and a third table. They show *why* the time can be bounded: the sums over boxes of the signal always cost the same, however large the box is, while the usual sliding window gets slower with every step.
 
-**On a Raspberry Pi.** The same commands work there, without PyTorch. The [guide](https://github.com/DandongExpress/RadarFieldKit/blob/main/docs/raspberry_pi.md) starts with an empty card and Raspberry Pi OS, and explains how to keep the timing steady, how to measure the bounds of your device, how to bring your own trained network, and where a radar is connected.
+**On a Raspberry Pi.** The same commands work there, without PyTorch. The [guide](https://dandongexpress.github.io/RadarFieldKit/raspberry-pi.html) starts with an empty card and Raspberry Pi OS, and explains how to keep the timing steady, how to measure the bounds of your device, how to bring your own trained network, how to connect a radar, and how to start everything at boot.
 
 ---
 

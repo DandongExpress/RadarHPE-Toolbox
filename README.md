@@ -4,7 +4,7 @@
 
 **Learn the signal. Train the model. Benchmark fairly. Contribute your method.**
 
-RadarHPE-Toolbox takes you from the raw signal of a **millimetre-wave (mmWave) radar** to a **3D human pose**. Newcomers follow a [step-by-step tutorial](https://dandongexpress.github.io/RadarHPE-Toolbox/) with real data. Researchers get data preparation, a fair split, metrics and released models such as [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) (ICML 2026), [Agile](https://github.com/DandongExpress/Agile-MmWave-Hpe) (ICME 2026) and [RadarFieldKit](https://github.com/DandongExpress/RadarFieldKit) (for use in the field) behind one interface.
+RadarHPE-Toolbox takes you from the raw signal of a **millimetre-wave (mmWave) radar** to a **3D human pose**. Newcomers follow a [step-by-step tutorial](https://dandongexpress.github.io/RadarHPE-Toolbox/) with real data. Researchers get data preparation, a fair split, metrics and released models such as [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation) (ICML 2026) and [Agile](https://github.com/DandongExpress/Agile-MmWave-Hpe) (ICME 2026) behind one interface. For professional developers who want to deploy radar sensing in real rooms, there is a separate kit, [RadarFieldKit](https://dandongexpress.github.io/RadarFieldKit/). Its model can be tried here, too.
 
 <p align="center">
   <img src="docs/assets/step3_pose.gif" alt="Radar signal, point cloud, and the pose predicted by PULSE next to motion capture" width="92%"/>
@@ -88,7 +88,7 @@ python eval.py --root data/mmradpose_prepared --models pulse_1f pulse_kf agile_h
 | `pulse_1f` | [PULSE](https://github.com/DandongExpress/Doppler-Prompting-for-Stable-mmWave-based-Human-Pose-Estimation), single frame ([ICML 2026](https://arxiv.org/abs/2605.13233)) | released |
 | `pulse_kf` | PULSE, window of 9 frames | released |
 | `agile_hpe` | [Agile mmWave HPE](https://github.com/DandongExpress/Agile-MmWave-Hpe), fixed physics-guided front end and a small regressor ([ICME 2026](https://arxiv.org/abs/2603.08236)) | released |
-| `radarfieldkit` | [RadarFieldKit](https://github.com/DandongExpress/RadarFieldKit), human sensing in the field, with affordable hardware and no GPU: five profiles with a bounded time per frame ([arXiv](https://arxiv.org/abs/2608.14176)) | released |
+| `radarfieldkit` | the model of [RadarFieldKit](https://dandongexpress.github.io/RadarFieldKit/), a deployment kit for professional developers: affordable hardware, no GPU, five profiles with a bounded time per frame ([arXiv](https://arxiv.org/abs/2608.14176)) | released |
 | `simple_cnn` | a small network to start from | train it in a few minutes |
 
 The weights are also on Hugging Face: [PULSE](https://huggingface.co/shuntian-zheng/PULSE-mmWave-HPE), [Agile](https://huggingface.co/shuntian-zheng/Agile-mmWave-HPE). Details: [docs/ModelCard.md](docs/ModelCard.md). Not in the toolbox yet: [PPPR](https://github.com/DandongExpress/PPPR) ([IMWUT / UbiComp 2026](https://arxiv.org/abs/2512.23054), [interactive demo](https://dandongexpress.github.io/PPPR/)).
